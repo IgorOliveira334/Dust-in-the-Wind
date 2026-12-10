@@ -1,91 +1,77 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent, IonInput, IonButton, IonItem, IonLabel, IonImg } from '@ionic/angular/standalone';
 import { FormsModule } from '@angular/forms';
 import { ApiCommandoService } from '../api-commando.service';
 import { ToastController } from '@ionic/angular';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [
-    IonContent,
-    IonInput,
-    IonButton,
-    IonItem,
-    IonLabel,
-    FormsModule,
-    IonImg,
-  ]
+  imports: [IonContent, IonInput, IonButton, IonItem, IonLabel, FormsModule, IonImg]
 })
-export class LoginPage implements OnInit {
-  email: string = '';
-  password: string = '';
-  private router: Router = inject(Router);
-  public apiContent: any;
+export class LoginPage {
+  email = '';
+  password = '';
+  isLoading = false;
+  private readonly router = inject(Router);
 
-  constructor(private storage: ApiCommandoService, private toastController: ToastController) { }
-
-  ngOnInit() { }
+  constructor(
+    private readonly storage: ApiCommandoService,
+    private readonly toastController: ToastController
+  ) {}
 
   navigateToRegister() {
     this.router.navigate(['/register']);
   }
 
   async login() {
-    // Verificamos se os campos não estão vazios
-    if (!this.email || !this.password) {
-      console.error('Email e senha são obrigatórios.');
-
+    const email = this.email.trim();
+    if (!email || !this.password) {
+      await this.showToast('Informe seu email e sua senha.', 'warning');
+      return;
+    }
+    if (!environment.apiBaseUrl) {
+      await this.showToast('Configure a URL do backend no environment antes de entrar.', 'danger');
       return;
     }
 
-    console.log('Tentando fazer login com:', this.email);
-
-    await this.compLogin(this.email, this.password);
-  }
-
-  async compLogin(logInEmail: string, logInSenha: string) {
-    const bodye = JSON.stringify({ email: logInEmail, pswrd: logInSenha });
-    console.log(bodye);
+    this.isLoading = true;
     try {
-      const response = await fetch("http://localhost:8080/api/users/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: bodye,
+      const response = await fetch(`${environment.apiBaseUrl.replace(/\/$/, '')}/users/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, pswrd: this.password })
       });
 
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(`Erro da API: ${response.status} ${response.statusText}`);
+        throw new Error(data?.message || `Não foi possível entrar (HTTP ${response.status}).`);
+      }
+      if (!data?.token) {
+        throw new Error(data?.message || 'O servidor não retornou um token de autenticação.');
       }
 
-      const data = await response.json();
-      await this.storage.set("token", data.token);
-      await this.storage.set("master", data.master);
-      console.log(data.message);
-      if( data.message != null ){
-        const toast = await this.toastController.create({
-        message: data.message,
-        duration: 1500,
-        position: 'bottom',
-        color: 'danger',
-      });
-
-      toast.present();
-      }
-
-      const value = await this.storage.get("token");
-      console.log("Valor do token no storage:", value);
-
-    } catch (e: any) {
-      console.error("Erro ao conectar à API:", e.message || e);
+      await this.storage.set('token', data.token);
+      await this.storage.set('master', Boolean(data.master));
+      this.password = '';
+      await this.showToast(data.message || 'Login realizado com sucesso.', 'success');
+      await this.router.navigate(['/perfil']);
+    } catch (error) {
+      console.error('Falha no login:', error);
+      await this.showToast(error instanceof Error ? error.message : 'Não foi possível conectar ao servidor.', 'danger');
+    } finally {
+      this.isLoading = false;
     }
   }
 
-
-
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
+    const toast = await this.toastController.create({
+      message, duration: 2500, position: 'bottom', color
+    });
+    await toast.present();
+  }
 }
