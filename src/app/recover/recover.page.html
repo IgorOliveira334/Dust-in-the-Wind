@@ -1,13 +1,27 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>recover</ion-title>
+    <ion-title>Recuperar senha</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">recover</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div class="ion-padding">
+    <p>Informe o email associado à sua conta. Se o servidor oferecer recuperação de senha, enviaremos as instruções.</p>
+
+    <ion-item>
+      <ion-label position="stacked">Email</ion-label>
+      <ion-input
+        type="email"
+        name="email"
+        autocomplete="email"
+        [(ngModel)]="email"
+        placeholder="seuemail@exemplo.com">
+      </ion-input>
+    </ion-item>
+
+    <ion-button expand="block" class="ion-margin-top"
+      [disabled]="isLoading" (click)="recover()">
+      {{ isLoading ? 'Enviando...' : 'Solicitar recuperação' }}
+    </ion-button>
+  </div>
 </ion-content>
