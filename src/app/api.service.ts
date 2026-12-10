@@ -1,27 +1,22 @@
-// src/app/api.service.ts
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { throwError } from 'rxjs';
 import { environment } from '../environments/environment';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class ApiService {
-  private http: HttpClient = inject(HttpClient);
+  private readonly http = inject(HttpClient);
+  private readonly url = 'https://v3.football.api-sports.io/fixtures?live=all';
 
-  // URL para buscar jogos ao vivo da API-FOOTBALL
-  private url: string = 'https://v3.football.api-sports.io/fixtures?live=all';
-
-  // Configuração do cabeçalho com sua chave de API
-  private headers = new HttpHeaders({
-    'x-rapidapi-key': environment.apiFootballKey
-  });
-
-  constructor() { }
-
-  // Novo método para buscar os placares ao vivo
   getLiveScores() {
-    // Faz a requisição GET, passando a URL e os cabeçalhos de autenticação
-    return this.http.get(this.url, { headers: this.headers });
+    const apiKey = environment.apiFootballKey?.trim();
+    if (!apiKey || apiKey === 'SUA_CHAVE_AQUI') {
+      return throwError(() => new Error(
+        'A chave da API-Football não foi configurada em src/environments/environment.ts.'
+      ));
+    }
+
+    const headers = new HttpHeaders({ 'x-apisports-key': apiKey });
+    return this.http.get<{ response?: unknown[] }>(this.url, { headers });
   }
 }
