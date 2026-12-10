@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonAvatar, IonList, IonItem, IonLabel, IonButton } from '@ionic/angular/standalone';
+import { Router } from '@angular/router';
+import {
+  IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton,
+  IonAvatar, IonList, IonItem, IonLabel, IonButton
+} from '@ionic/angular/standalone';
+import { ApiCommandoService } from '../api-commando.service';
 
 @Component({
   selector: 'app-perfil',
@@ -9,30 +12,40 @@ import { IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonAvatar
   styleUrls: ['./perfil.page.scss'],
   standalone: true,
   imports: [
-    IonContent,
-    IonHeader,
-    IonToolbar,
-    IonButtons,
-    IonMenuButton,
-    IonAvatar,   // Adicionado para suportar <ion-avatar>
-    IonList,     // Adicionado para suportar <ion-list>
-    IonItem,     // Adicionado para suportar <ion-item>
-    IonLabel,    // Adicionado para suportar <ion-label>
-    IonButton,   // Adicionado para suportar <ion-button>
-    CommonModule,
-    FormsModule
-  ],
+    IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton,
+    IonAvatar, IonList, IonItem, IonLabel, IonButton
+  ]
 })
 export class PerfilPage implements OnInit {
-  public nome: string = 'Nome do Usuário';
-  public senha: string = '';
+  public isAuthenticated = false;
+  public isLoading = true;
+  public isAdmin = false;
 
-  constructor() {}
+  constructor(
+    private readonly storage: ApiCommandoService,
+    private readonly router: Router
+  ) {}
 
-  ngOnInit() {}
+  async ngOnInit() {
+    try {
+      const token = await this.storage.get('token');
+      this.isAuthenticated = Boolean(token);
+      this.isAdmin = Boolean(await this.storage.get('master'));
+      if (!this.isAuthenticated) {
+        await this.router.navigate(['/login']);
+      }
+    } catch (error) {
+      console.error('Não foi possível carregar a sessão:', error);
+      await this.router.navigate(['/login']);
+    } finally {
+      this.isLoading = false;
+    }
+  }
 
-  alterarPerfil() {
-    // Aqui você pode implementar a lógica para salvar as alterações
-    alert('Nome e/ou senha alterados!');
+  async logout() {
+    await this.storage.remove('token');
+    await this.storage.remove('master');
+    this.isAuthenticated = false;
+    await this.router.navigate(['/login']);
   }
 }
