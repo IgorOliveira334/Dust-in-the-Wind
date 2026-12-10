@@ -21,71 +21,74 @@ import { ToastController } from '@ionic/angular';
   ]
 })
 export class LoginPage implements OnInit {
-  email: string = '';
-  password: string = '';
+  email = '';
+  password = '';
   private router: Router = inject(Router);
-  public apiContent: any;
 
-  constructor(private storage: ApiCommandoService, private toastController: ToastController) { }
+  constructor(
+    private storage: ApiCommandoService,
+    private toastController: ToastController
+  ) {}
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   navigateToRegister() {
     this.router.navigate(['/register']);
   }
 
   async login() {
-    // Verificamos se os campos não estão vazios
-    if (!this.email || !this.password) {
-      console.error('Email e senha são obrigatórios.');
-
+    if (!this.email.trim() || !this.password) {
+      await this.showToast('Informe seu e-mail e sua senha.', 'warning');
       return;
     }
 
-    console.log('Tentando fazer login com:', this.email);
-
-    await this.compLogin(this.email, this.password);
+    await this.compLogin(this.email.trim(), this.password);
   }
 
   async compLogin(logInEmail: string, logInSenha: string) {
-    const bodye = JSON.stringify({ email: logInEmail, pswrd: logInSenha });
-    console.log(bodye);
+    const body = JSON.stringify({ email: logInEmail, pswrd: logInSenha });
+
     try {
-      const response = await fetch("http://localhost:8080/api/users/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: bodye,
+      // TODO: mover a URL para a configuração de ambiente e usar o endpoint
+      // HTTPS do backend antes de publicar uma versão de produção.
+      const response = await fetch('http://localhost:8080/api/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
       });
 
       if (!response.ok) {
-        throw new Error(`Erro da API: ${response.status} ${response.statusText}`);
+        throw new Error('Não foi possível entrar. Verifique seus dados e tente novamente.');
       }
 
       const data = await response.json();
-      await this.storage.set("token", data.token);
-      await this.storage.set("master", data.master);
-      console.log(data.message);
-      if( data.message != null ){
-        const toast = await this.toastController.create({
-        message: data.message,
-        duration: 1500,
-        position: 'bottom',
-        color: 'danger',
-      });
 
-      toast.present();
+      if (!data?.token) {
+        throw new Error('O servidor não retornou um token de autenticação válido.');
       }
 
-      const value = await this.storage.get("token");
-      console.log("Valor do token no storage:", value);
+      await this.storage.set('token', data.token);
+      if (data.master !== undefined) {
+        await this.storage.set('master', String(data.master));
+      }
 
-    } catch (e: any) {
-      console.error("Erro ao conectar à API:", e.message || e);
+      await this.showToast(data.message || 'Login realizado com sucesso.', 'success');
+    } catch (error) {
+      console.error('Falha no login:', error instanceof Error ? error.message : 'Erro inesperado');
+      await this.showToast(
+        error instanceof Error ? error.message : 'Erro inesperado ao conectar ao servidor.',
+        'danger'
+      );
     }
   }
 
-
-
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2500,
+      position: 'bottom',
+      color,
+    });
+    await toast.present();
+  }
 }
