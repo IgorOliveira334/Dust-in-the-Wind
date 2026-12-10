@@ -35,7 +35,7 @@ Backend REST do aplicativo Ionic/Angular.
 Configure um serviço Node no Render com:
 
 - Root Directory: `backend`
-- Build Command: `npm ci && npm run build`
+- Build Command: `npm install && npm run build`
 - Start Command: `npm run prisma:migrate:deploy && npm start`
 - Health Check Path: `/health`
 
