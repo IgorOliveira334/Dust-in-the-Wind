@@ -28,6 +28,10 @@ export class LoginPage {
     this.router.navigate(['/register']);
   }
 
+  navigateToRecover() {
+    this.router.navigate(['/recover']);
+  }
+
   async login() {
     const email = this.email.trim();
     if (!email || !this.password) {
@@ -46,7 +50,6 @@ export class LoginPage {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, pswrd: this.password })
       });
-
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         throw new Error(data?.message || `Não foi possível entrar (HTTP ${response.status}).`);
