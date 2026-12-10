@@ -41,12 +41,14 @@ Configure um serviço Node no Render com:
 
 Configure no painel do serviço, nunca no Git:
 
-- `DATABASE_URL`
+- `DATABASE_URL` (conexão com pooling para a aplicação)
+- `DIRECT_URL` (conexão direta para migrations; pode ser igual a DATABASE_URL se o provedor não oferecer pooler)
+
 - `JWT_SECRET`
 - `NODE_ENV=production`
 - `CORS_ORIGINS` com a origem HTTPS real do aplicativo/site
 
-O banco PostgreSQL deve ser provisionado separadamente e a URL de conexão adicionada como variável secreta.
+O banco PostgreSQL deve ser provisionado separadamente e as URLs de conexão adicionadas como variáveis secretas. Em provedores como Neon, use a URL com pooling em DATABASE_URL e a URL direta em DIRECT_URL.
 
 ## Segurança e pendências
 
