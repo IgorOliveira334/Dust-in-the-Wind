@@ -1,45 +1,18 @@
-// src/environments/environment.ts
+// Configurações de desenvolvimento. Nunca coloque segredos de produção no frontend.
 export const environment = {
   production: false,
-
-  // Chave da NewsAPI
-  newsApiKey: 'SUA_CHAVE_AQUI',
-
-  // Chave da API-FOOTBALL
-  apiFootballKey: 'SUA_CHAVE_AQUI'
+  apiBaseUrl: 'http://localhost:8080/api',
+  newsApiKey: '',
+  apiFootballKey: ''
 };
 
+// Contratos de endpoints documentados pelo projeto.
 export const apiCommando = {
   way: [
-    {
-      name: "Cadastro de Usuáro",
-      description: "Cria um novo usuário no sistema.",
-      method: "POST",
-      url: "/users",
-    },
-    {
-      name: "Login de Usuário",
-      description: "Realiza o login de um usuário existente.",
-      method: "POST",
-      url: "/users/login",
-    },
-    {
-      name: "Login por Token",
-      description: "Realiza o login de um usuário utilizando um token de autenticação.",
-      method: "POST",
-      url: "/users/login/:token",
-    },
-    {
-      name: "Reccuperação de Senha",
-      description: "Recupera a senha de um usuário através do email.",
-      method: "POST",
-      url: "/users/login/recover",
-    },
-    {
-      name: "Reccuperação de Senha por token",
-      description: "Recupera a senha de um usuário através do email.",
-      method: "POST",
-      url: "/users/login/recover/:token",
-    }
+    { name: 'Cadastro de Usuário', description: 'Cria um novo usuário.', method: 'POST', url: '/users' },
+    { name: 'Login de Usuário', description: 'Autentica um usuário.', method: 'POST', url: '/users/login' },
+    { name: 'Login por Token', description: 'Autentica utilizando um token.', method: 'POST', url: '/users/login/:token' },
+    { name: 'Recuperação de Senha', description: 'Solicita recuperação de senha.', method: 'POST', url: '/users/login/recover' },
+    { name: 'Recuperação de Senha por Token', description: 'Conclui recuperação usando token.', method: 'POST', url: '/users/login/recover/:token' }
   ]
-}
+};
