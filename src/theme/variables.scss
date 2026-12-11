@@ -1,3 +1,19 @@
-// For information on how to create your own theme, please see:
-// http://ionicframework.com/docs/theming/
+// Identidade visual compartilhada do Dust in the Wind.
+:root {
+  --diw-bg: #090b0a;
+  --diw-surface: #111613;
+  --diw-surface-raised: #171e19;
+  --diw-green: #a3ff65;
+  --diw-green-hover: #8ee64f;
+  --diw-text: #f5f7f4;
+  --diw-muted: #929b91;
+  --diw-border: rgba(163, 255, 101, 0.14);
+  --diw-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
 
+  --ion-color-primary: #a3ff65;
+  --ion-color-primary-rgb: 163, 255, 101;
+  --ion-color-primary-contrast: #10170e;
+  --ion-color-primary-contrast-rgb: 16, 23, 14;
+  --ion-color-primary-shade: #8fe059;
+  --ion-color-primary-tint: #adff74;
+}
