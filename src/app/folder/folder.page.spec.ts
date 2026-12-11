@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 
-import { ApiCommandoService } from '../api-commando.service';
 import { FolderPage } from './folder.page';
 
 describe('FolderPage', () => {
@@ -10,17 +8,7 @@ describe('FolderPage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FolderPage],
-      providers: [
-        provideRouter([]),
-        {
-          provide: ApiCommandoService,
-          useValue: {
-            set: jasmine.createSpy('set').and.resolveTo(undefined),
-            get: jasmine.createSpy('get').and.resolveTo(null)
-          }
-        }
-      ]
+      imports: [FolderPage]
     })
       .overrideComponent(FolderPage, { set: { template: '' } })
       .compileComponents();
