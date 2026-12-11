@@ -1,22 +1,20 @@
-// src/app/database.service.ts
-
 import { Injectable } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DatabaseService {
-
-  constructor() {
-    console.log('DatabaseService foi desativado temporariamente.');
+  /**
+   * This service is intentionally a placeholder until a real persistence
+   * layer is connected. It must not report a successful save when no save
+   * actually takes place.
+   */
+  async setUserData(
+    _token: string,
+    _name: string,
+    _email: string,
+    _master: number
+  ): Promise<void> {
+    throw new Error('DatabaseService ainda não possui uma implementação de persistência.');
   }
-
-  // Método de exemplo agora vazio
-  async setUserData(token: string, name: string, email: string, master: number): Promise<void> {
-    console.log('Simulando salvamento de dados do usuário (desativado):', { token, name, email });
-    // A lógica do banco de dados foi removida
-    return Promise.resolve();
-  }
-
-  // Adicione outros métodos que você tinha, mas deixe-os vazios
 }

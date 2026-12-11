@@ -1,4 +1,5 @@
-﻿import { Component, inject } from '@angular/core';
+
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -91,7 +92,7 @@ export class LoginPage {
       await this.showToast('Login realizado com sucesso!', 'success');
       await this.router.navigate(['/perfil']);
 
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error
         ? error.message
         : 'Não foi possível conectar ao servidor.';

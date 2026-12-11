@@ -1,8 +1,9 @@
-import { Injectable } from "@angular/core";
-import { Storage } from "@ionic/storage-angular";
+
+import { Injectable } from '@angular/core';
+import { Storage } from '@ionic/storage-angular';
 
 @Injectable({
-  providedIn: "root"
+  providedIn: 'root'
 })
 export class ApiCommandoService {
   private storageReady: Promise<Storage> | null = null;
