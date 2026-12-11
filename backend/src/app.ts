@@ -5,6 +5,7 @@ import rateLimit from "express-rate-limit";
 import { corsOrigins } from "./config/env.js";
 import { prisma } from "./lib/prisma.js";
 import { authRouter } from "./routes/auth.routes.js";
+import { footballRouter } from "./routes/football.routes.js";
 
 export const app = express();
 
@@ -39,6 +40,7 @@ const authLimiter = rateLimit({
 });
 
 app.use("/api/auth", authLimiter, authRouter);
+app.use("/api/football", footballRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ message: "Rota não encontrada." });
