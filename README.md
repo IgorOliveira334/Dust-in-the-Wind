@@ -36,6 +36,7 @@ A disponibilidade de alguns recursos depende da configuração das APIs e dos se
 ## Requisitos
 
 - Node.js compatível com Angular 19.
+- Node.js 22.18 ou superior para o backend.
 - npm.
 - Android Studio e SDK Android, caso queira preparar uma versão Android.
 - Credenciais válidas para os serviços externos que exigem autenticação.
@@ -62,7 +63,7 @@ A disponibilidade de alguns recursos depende da configuração das APIs e dos se
    npm install
    ```
 
-4. Configure as variáveis do backend: copie `backend/.env.example` para `backend/.env` e preencha `DATABASE_URL`, `JWT_SECRET` e as demais opções necessárias. Nunca envie o arquivo `.env` real ao GitHub.
+4. Configure as variáveis do backend: copie `backend/.env.example` para `backend/.env` e preencha `DATABASE_URL`, `JWT_SECRET` e `API_FOOTBALL_KEY`. Nunca envie o arquivo `.env` real ao GitHub.
 
 5. Inicie o backend na pasta `backend`:
 
@@ -80,9 +81,20 @@ A disponibilidade de alguns recursos depende da configuração das APIs e dos se
 
    O proxy de desenvolvimento em `proxy.conf.json` encaminha as chamadas `/api/*` para `http://localhost:3333/api/*`. Assim, o frontend usa o caminho relativo `/api` sem precisar fixar uma URL local no código.
 
+## Integração da API-Football
+
+As consultas de placares passam pelo endpoint `GET /api/football/fixtures` do backend. A chave fica somente na variável de ambiente `API_FOOTBALL_KEY` do servidor e não deve ser colocada nos arquivos Angular.
+
+O endpoint aceita uma destas opções:
+
+- `/api/football/fixtures?live=all`
+- `/api/football/fixtures?date=AAAA-MM-DD&timezone=America/Sao_Paulo`
+
+O backend valida os parâmetros, aplica limite de requisições e consulta o provedor externo. Sem a chave configurada, responde com status `503`.
+
 ## Integração da API em produção
 
-O ambiente de produção também usa o caminho relativo `/api`. O servidor que hospeda o frontend precisa configurar um proxy reverso para encaminhar as requisições iniciadas em `/api` ao endereço público do backend, preservando o caminho original.
+O ambiente de produção usa o caminho relativo `/api`. O servidor que hospeda o frontend precisa configurar um proxy reverso para encaminhar as requisições iniciadas em `/api` ao endereço público do backend, preservando o caminho original.
 
 O proxy do Angular em `proxy.conf.json` é usado somente pelo servidor de desenvolvimento; ele não é incluído no build de produção.
 
