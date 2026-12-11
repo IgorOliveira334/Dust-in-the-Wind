@@ -13,31 +13,33 @@ describe('AppComponent', () => {
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should have menu labels', () => {
+  it('should expose the current menu labels', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const app = fixture.nativeElement;
-    const menuItems = app.querySelectorAll('ion-label');
-    expect(menuItems.length).toEqual(12);
-    expect(menuItems[0].textContent).toContain('Inbox');
-    expect(menuItems[1].textContent).toContain('Outbox');
+    const labels = fixture.componentInstance.appPages.map(page => page.title);
+
+    expect(labels).toEqual([
+      'Home',
+      'Placares ao Vivo',
+      'Chatbot',
+      'Perfil',
+      'Login'
+    ]);
   });
 
-  it('should have urls', () => {
+  it('should expose a route for every menu item', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const app = fixture.nativeElement;
-    const menuItems = app.querySelectorAll('ion-item');
-    expect(menuItems.length).toEqual(12);
-    expect(menuItems[0].getAttribute('ng-reflect-router-link')).toEqual(
-      '/folder/inbox'
-    );
-    expect(menuItems[1].getAttribute('ng-reflect-router-link')).toEqual(
-      '/folder/outbox'
-    );
+    const pages = fixture.componentInstance.appPages;
+
+    expect(pages.length).toBe(5);
+    expect(pages.map(page => page.url)).toEqual([
+      '/folder/inbox',
+      '/placares',
+      '/chatbot',
+      '/perfil',
+      '/login'
+    ]);
   });
 });
