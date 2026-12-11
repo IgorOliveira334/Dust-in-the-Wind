@@ -7,7 +7,8 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL não foi configurada."),
   JWT_SECRET: z.string().min(32, "JWT_SECRET precisa ter pelo menos 32 caracteres."),
   CORS_ORIGINS: z.string().default("http://localhost:8100,http://localhost:4200"),
-  API_FOOTBALL_KEY: z.string().min(1).optional()
+  API_FOOTBALL_KEY: z.string().min(1).optional(),
+  NEWSDATA_API_KEY: z.string().min(1).optional()
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -1,4 +1,4 @@
-﻿import { Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   IonCard,
@@ -9,7 +9,6 @@ import {
   IonSpinner,
   IonImg
 } from '@ionic/angular/standalone';
-import { environment } from '../../environments/environment';
 
 interface NewsArticle {
   title: string;
@@ -57,24 +56,10 @@ export class NewsPage implements OnInit {
     this.error = null;
 
     try {
-      const apiKey = environment.newsApiKey;
-
-      if (!apiKey) {
-        throw new Error('A chave da API de notícias não está configurada.');
-      }
-
-      const params = new URLSearchParams({
-        apikey: apiKey,
-        q: 'futebol',
-        language: 'pt'
-      });
-
-      const response = await fetch(
-        `https://newsdata.io/api/1/latest?${params.toString()}`
-      );
+      const response = await fetch('/api/news/latest');
 
       if (!response.ok) {
-        throw new Error(`Erro na API de notícias (HTTP ${response.status}).`);
+        throw new Error(`Erro ao carregar notícias (HTTP ${response.status}).`);
       }
 
       const data: NewsApiResponse = await response.json();
