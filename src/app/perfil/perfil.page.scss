@@ -225,6 +225,17 @@ ion-menu-button {
   font-size: 0.72rem;
 }
 
+.logout-button {
+  --border-color: rgba(255, 255, 255, 0.25);
+  --color: inherit;
+  --border-radius: 11px;
+  height: 46px;
+  margin: 18px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: none;
+}
+
 .save-button {
   --background: var(--diw-green);
   --background-activated: #8ee84f;

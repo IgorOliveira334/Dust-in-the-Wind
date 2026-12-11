@@ -124,6 +124,10 @@ Consulte os arquivos de ambiente em `src/environments` para identificar as confi
 
 Use credenciais próprias e mantenha segredos fora do controle de versão. Em aplicações distribuídas, chaves privadas não devem ficar expostas no código executado no navegador ou no dispositivo; utilize o backend quando o serviço exigir segredo.
 
+## Versão Android (Capacitor)
+
+No navegador, o caminho relativo `/api` funciona porque o frontend e o proxy ficam na mesma origem. Dentro do app Android, porém, `/api` aponta para o próprio WebView e não chega ao backend. Antes de gerar o APK, defina em `src/environments/environment.prod.ts` a URL pública completa do backend (por exemplo, `https://sua-api.onrender.com/api`) e inclua `http://localhost` e `https://localhost` em `CORS_ORIGINS` no servidor. Troque também o `appId` em `capacitor.config.ts` (hoje é o padrão `io.ionic.starter`) por um identificador seu.
+
 ## Observações
 
 Este projeto demonstra a integração de uma aplicação Angular/Ionic com serviços externos. O funcionamento de notícias, placares e chatbot depende da disponibilidade das APIs e da configuração das credenciais.

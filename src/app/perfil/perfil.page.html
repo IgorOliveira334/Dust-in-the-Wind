@@ -1,4 +1,3 @@
-﻿
 <ion-header class="diw-header">
   <ion-toolbar class="diw-toolbar">
     <ion-buttons slot="start">
@@ -135,6 +134,16 @@
             {{ usuario?.createdAt | date:'MMMM yyyy' }}
           </span>
         </div>
+
+        <ion-button
+          class="logout-button"
+          expand="block"
+          fill="outline"
+          type="button"
+          (click)="sair()"
+        >
+          Sair da conta
+        </ion-button>
       </section>
     </ng-container>
 

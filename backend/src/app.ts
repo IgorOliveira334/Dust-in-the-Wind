@@ -31,8 +31,12 @@ app.use(cors({
 app.use(express.json({ limit: "10kb" }));
 
 app.get("/health", async (_req, res) => {
-  await prisma.$queryRaw`SELECT 1`;
-  res.json({ status: "ok", service: "dust-in-the-wind-api" });
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: "ok", service: "dust-in-the-wind-api" });
+  } catch {
+    res.status(503).json({ status: "error", service: "dust-in-the-wind-api" });
+  }
 });
 
 app.use("/api/auth", authRouter);

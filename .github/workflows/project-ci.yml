@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Cancela execuções antigas da mesma branch quando chega um novo push.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   frontend:
     name: Frontend build and lint
@@ -30,7 +35,7 @@ jobs:
         run: npm run build -- --configuration production
 
   backend:
-    name: Backend build
+    name: Backend typecheck, test and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -46,8 +51,27 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Install backend dependencies
         run: npm ci
-      - name: Build backend
+      - name: Test backend
+        run: npm test
+      - name: Build backend (prisma generate + tsc)
         run: npm run build
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dust_in_the_wind
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/dust_in_the_wind
+
+  audit:
+    name: Dependency audit (informational)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: Audit frontend (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit backend (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: backend

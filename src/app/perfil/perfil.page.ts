@@ -1,4 +1,3 @@
-﻿
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -202,6 +201,11 @@ export class PerfilPage implements OnInit {
 
       await this.storage.set('user', JSON.stringify(data.user));
 
+      // Ao trocar a senha, o servidor invalida os tokens antigos e devolve um novo.
+      if (typeof data.token === 'string') {
+        await this.storage.set('token', data.token);
+      }
+
       this.senhaAtual = '';
       this.senha = '';
 
@@ -220,6 +224,12 @@ export class PerfilPage implements OnInit {
     } finally {
       this.salvando = false;
     }
+  }
+
+  async sair(): Promise<void> {
+    await this.storage.remove('token');
+    await this.storage.remove('user');
+    await this.router.navigate(['/login']);
   }
 
   private async mostrarToast(

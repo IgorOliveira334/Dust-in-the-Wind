@@ -1,26 +1,25 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { IonicModule } from "@ionic/angular";
-import { provideRouter } from "@angular/router";
+import { Router, provideRouter } from "@angular/router";
 import { ApiCommandoService } from "../api-commando.service";
 import { PerfilPage } from "./perfil.page";
 
 describe("PerfilPage", () => {
   let component: PerfilPage;
   let fixture: ComponentFixture<PerfilPage>;
+  let storage: jasmine.SpyObj<Pick<ApiCommandoService, "get" | "set" | "remove">>;
 
   beforeEach(async () => {
+    storage = jasmine.createSpyObj("ApiCommandoService", ["get", "set", "remove"]);
+    storage.get.and.resolveTo(null);
+    storage.set.and.resolveTo(undefined);
+    storage.remove.and.resolveTo(undefined);
+
     await TestBed.configureTestingModule({
       imports: [IonicModule.forRoot(), PerfilPage],
       providers: [
         provideRouter([]),
-        {
-          provide: ApiCommandoService,
-          useValue: {
-            get: jasmine.createSpy("get").and.resolveTo(null),
-            set: jasmine.createSpy("set").and.resolveTo(undefined),
-            remove: jasmine.createSpy("remove").and.resolveTo(undefined)
-          }
-        }
+        { provide: ApiCommandoService, useValue: storage }
       ]
     }).compileComponents();
 
@@ -32,5 +31,15 @@ describe("PerfilPage", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("sair() apaga a sessão e volta para o login", async () => {
+    const navigate = spyOn(TestBed.inject(Router), "navigate").and.resolveTo(true);
+
+    await component.sair();
+
+    expect(storage.remove).toHaveBeenCalledWith("token");
+    expect(storage.remove).toHaveBeenCalledWith("user");
+    expect(navigate).toHaveBeenCalledWith(["/login"]);
   });
 });

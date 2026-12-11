@@ -66,9 +66,28 @@ Configure no painel do serviço, nunca no Git:
 
 O banco PostgreSQL deve ser provisionado separadamente. Em provedores como Neon, use a URL com pooling em DATABASE_URL e a URL direta em DIRECT_URL.
 
+## Testes
+
+```bash
+npm test          # testes automatizados (node:test + tsx)
+npm run typecheck # checagem de tipos sem gerar arquivos
+```
+
+## Cache das APIs externas
+
+`/api/football/fixtures` e `/api/news/latest` guardam a resposta em memória
+(placares ao vivo: 60 s; jogos por data: 10 min; notícias: 10 min) e juntam
+requisições simultâneas em uma só chamada ao provedor. Isso protege a cota diária
+da API-Football e do NewsData. O cache é por instância: com várias réplicas,
+cada uma mantém o seu.
+
 ## Segurança e pendências operacionais
 
-- Tokens de redefinição são aleatórios, armazenados somente como hash e expiram em 30 minutos.
+- Tokens de redefinição são aleatórios, armazenados somente como hash e expiram em 30 minutos; tokens expirados são removidos a cada novo pedido.
+- O JWT carrega uma impressão digital da senha atual e é conferido no banco a cada requisição autenticada. Trocar ou redefinir a senha invalida todas as sessões antigas; `PATCH /api/auth/me` devolve um token novo quando a senha muda.
+- O login faz a comparação de senha mesmo quando o e-mail não existe, para o tempo de resposta não revelar quais e-mails têm conta.
+- `POST /api/chat` é público e limitado por IP. Quem precisar controlar custo do OpenRouter deve exigir autenticação nessa rota.
+- Se o app for empacotado com Capacitor (Android), a origem das requisições é `http://localhost` (ou `https://localhost`); inclua-a em `CORS_ORIGINS`.
 - A resposta de solicitação de recuperação não revela se o e-mail existe.
 - Senhas são armazenadas com bcrypt; o backend aceita senhas de 12 a 72 caracteres.
 - O JWT expira em uma hora. Refresh tokens e revogação imediata de sessões ainda não estão implementados.
