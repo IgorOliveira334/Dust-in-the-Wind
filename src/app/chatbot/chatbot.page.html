@@ -1,30 +1,21 @@
 <ion-header class="chatbot-header site-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <img
-        src="assets/icon/wind-mark.svg"
-        alt="Símbolo DUST IN THE WIND"
-        class="logo"
-      />
+      <img src="assets/icon/wind-mark.svg" alt="Símbolo DUST IN THE WIND" class="logo">
     </ion-buttons>
-
     <div class="brand-name">DUST IN THE WIND</div>
-
     <ion-buttons slot="end">
-      <ion-menu-button></ion-menu-button>
+      <ion-menu-button aria-label="Abrir menu de navegação"></ion-menu-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="chatbot-content">
+<ion-content class="chatbot-content">
   <main class="chat-shell">
     <section class="chat-intro">
       <span class="section-label">ASSISTENTE DUST IN THE WIND</span>
       <h1>Converse sobre <span>futebol.</span></h1>
-      <p>
-        Tire dúvidas sobre times, campeonatos, partidas e o universo do futebol.
-        Sua conversa começa aqui.
-      </p>
+      <p>Tire dúvidas sobre times, campeonatos, partidas e o universo do futebol. Sua conversa começa aqui.</p>
     </section>
 
     <section class="conversation-panel" aria-label="Conversa com o assistente">
@@ -39,33 +30,20 @@
 
       <div class="message-list" aria-live="polite">
         @for (message of messages; track $index) {
-          <div
-            class="message-row"
-            [class.user-message]="message.role === 'user'"
-            [class.assistant-message]="message.role === 'assistant'"
-          >
-            <div class="message-avatar" aria-hidden="true">
-              {{ message.role === 'user' ? 'VOCÊ' : 'DIW' }}
-            </div>
-
+          <div class="message-row" [class.user-message]="message.role === 'user'" [class.assistant-message]="message.role === 'assistant'">
+            <div class="message-avatar" aria-hidden="true">{{ message.role === 'user' ? 'VOCÊ' : 'DIW' }}</div>
             <div class="message-bubble">
-              <span class="message-author">
-                {{ message.role === 'user' ? 'Você' : 'DUST IN THE WIND' }}
-              </span>
+              <span class="message-author">{{ message.role === 'user' ? 'Você' : 'DUST IN THE WIND' }}</span>
               <p>{{ message.content }}</p>
             </div>
           </div>
         }
-
         @if (isLoading) {
           <div class="message-row assistant-message loading-message">
             <div class="message-avatar" aria-hidden="true">DIW</div>
             <div class="message-bubble">
               <span class="message-author">DUST IN THE WIND</span>
-              <div class="typing-indicator">
-                <ion-spinner name="dots"></ion-spinner>
-                <span>Preparando resposta...</span>
-              </div>
+              <div class="typing-indicator"><ion-spinner name="dots"></ion-spinner><span>Preparando resposta...</span></div>
             </div>
           </div>
         }
@@ -75,48 +53,38 @@
         <div class="suggestions">
           <span class="suggestions-label">PARA COMEÇAR</span>
           <div class="suggestion-list">
-            <button type="button" (click)="useSuggestion('Quais são as principais notícias do futebol hoje?')">
-              Notícias do futebol
-            </button>
-            <button type="button" (click)="useSuggestion('Explique como funciona a fase de grupos de um campeonato.')">
-              Entender campeonatos
-            </button>
-            <button type="button" (click)="useSuggestion('Quais fatores devo observar ao analisar uma partida?')">
-              Analisar uma partida
-            </button>
+            <button type="button" (click)="useSuggestion('Quais são as principais notícias do futebol hoje?')">Notícias do futebol</button>
+            <button type="button" (click)="useSuggestion('Explique como funciona a fase de grupos de um campeonato.')">Entender campeonatos</button>
+            <button type="button" (click)="useSuggestion('Quais fatores devo observar ao analisar uma partida?')">Analisar uma partida</button>
           </div>
         </div>
       }
     </section>
 
-    <p class="chat-disclaimer">
-      As respostas podem conter imprecisões. Confira informações importantes em fontes confiáveis.
-    </p>
+    <p class="chat-disclaimer">As respostas podem conter imprecisões. Confira informações importantes em fontes confiáveis.</p>
   </main>
 </ion-content>
 
 <ion-footer class="chatbot-footer">
   <ion-toolbar>
-    <div class="composer-wrap">
-      <ion-input
-        [(ngModel)]="userMessage"
-        placeholder="Escreva sua pergunta sobre futebol..."
-        (keyup.enter)="sendMessage()"
+    <form class="composer-wrap" (ngSubmit)="sendMessage()">
+      <label class="visually-hidden" for="chat-message">Sua mensagem</label>
+      <textarea
+        id="chat-message"
+        name="message"
         class="message-input"
-        [disabled]="isLoading"
+        [(ngModel)]="userMessage"
+        (keydown)="handleComposerKeydown($event)"
+        placeholder="Escreva sua pergunta sobre futebol..."
         maxlength="3000"
+        rows="1"
+        [disabled]="isLoading"
         aria-label="Sua mensagem"
-      ></ion-input>
-
-      <ion-button
-        class="send-button"
-        aria-label="Enviar mensagem"
-        (click)="sendMessage()"
-        [disabled]="isLoading || !userMessage.trim()"
-      >
+      ></textarea>
+      <ion-button class="send-button" type="submit" aria-label="Enviar mensagem" [disabled]="isLoading || !userMessage.trim()">
         <ion-icon name="send-outline"></ion-icon>
       </ion-button>
-    </div>
-    <p class="composer-hint">ENTER PARA ENVIAR · ATÉ 3.000 CARACTERES</p>
+    </form>
+    <p class="composer-hint">ENTER PARA ENVIAR · SHIFT + ENTER PARA QUEBRAR LINHA · ATÉ 3.000 CARACTERES</p>
   </ion-toolbar>
 </ion-footer>

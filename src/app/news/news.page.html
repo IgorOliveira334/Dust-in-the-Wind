@@ -1,73 +1,48 @@
-
 <div class="news-container">
-
   @if (isLoading) {
-    <div class="loading-spinner-wrapper">
+    <div class="loading-spinner-wrapper" role="status" aria-live="polite">
       <ion-spinner name="crescent"></ion-spinner>
       <p>Carregando notícias...</p>
     </div>
-
   } @else if (error) {
-    <p class="error-message">{{ error }}</p>
-
-  } @else if (news.length === 0) {
-    <p class="no-news-message">
-      Nenhuma notícia de futebol disponível no momento.
-    </p>
-
+    <div class="news-feedback" role="status" aria-live="polite">
+      <p class="error-message">{{ error }}</p>
+      <button type="button" class="retry-button" (click)="loadNews()">Tentar novamente</button>
+    </div>
   } @else {
-
     @for (article of news; track article.link; let first = $first) {
-
       <ion-card
         class="news-card"
         [class.featured-news-card]="first"
+        button="true"
         (click)="openNewsLink(article.link)"
       >
-
         @if (article.image_url) {
-          <ion-img
-            [src]="article.image_url"
-            [alt]="article.title"
-          ></ion-img>
+          <ion-img [src]="article.image_url" [alt]="article.title" loading="lazy"></ion-img>
+        } @else {
+          <div class="news-image-placeholder" aria-hidden="true"><span>D.I.W.</span></div>
         }
 
         <ion-card-header>
-
           @if (first) {
-            <span class="featured-badge">
-              <span class="featured-dot"></span>
-              DESTAQUE
-            </span>
+            <span class="featured-badge"><span class="featured-dot"></span>DESTAQUE</span>
           }
-
           <span class="news-category">FUTEBOL</span>
-
-          <ion-card-title>
-            {{ article.title }}
-          </ion-card-title>
-
+          <ion-card-title>{{ article.title }}</ion-card-title>
           <ion-card-subtitle>
-            {{ article.source_id }}
-            <span class="meta-separator">•</span>
-            {{ article.pubDate | date:'dd/MM/yyyy' }}
+            {{ article.source_id || 'Fonte de notícias' }}
+            @if (article.pubDate) {
+              <span class="meta-separator">•</span>
+              {{ article.pubDate | date:'dd/MM/yyyy' }}
+            }
           </ion-card-subtitle>
-
         </ion-card-header>
 
         <ion-card-content>
-          <p>{{ article.description }}</p>
-
-          <span class="read-more">
-            Ler notícia
-            <span>→</span>
-          </span>
+          <p>{{ article.description || 'Acesse a matéria para conferir todos os detalhes.' }}</p>
+          <span class="read-more">Ler notícia <span aria-hidden="true">→</span></span>
         </ion-card-content>
-
       </ion-card>
-
     }
-
   }
-
 </div>
