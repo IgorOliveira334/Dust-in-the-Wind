@@ -1,4 +1,5 @@
-﻿<ion-header class="diw-header">
+﻿
+<ion-header class="diw-header">
   <ion-toolbar class="diw-toolbar">
     <ion-buttons slot="start">
       <img src="assets/icon/wind-mark.svg" alt="DUST IN THE WIND" class="logo" />
@@ -23,77 +24,119 @@
       <p>Gerencie suas informações e personalize sua experiência.</p>
     </section>
 
-    <section class="profile-card">
-      <div class="profile-cover"></div>
+    <div *ngIf="carregando" class="loading-message">
+      Carregando seus dados...
+    </div>
 
-      <div class="profile-identity">
-        <ion-avatar class="profile-avatar">
-          <img src="assets/icon/favicon.png" alt="Avatar do perfil" />
-        </ion-avatar>
+    <ng-container *ngIf="!carregando">
+      <section class="profile-card">
+        <div class="profile-cover"></div>
 
-        <div class="identity-info">
-          <span class="profile-tag">MEMBRO DUST IN THE WIND</span>
-          <h2>{{ nome || 'Seu nome' }}</h2>
-          <p>Bem-vindo ao seu espaço pessoal.</p>
+        <div class="profile-identity">
+          <ion-avatar class="profile-avatar">
+            <img src="assets/icon/favicon.png" alt="Avatar do perfil" />
+          </ion-avatar>
+
+          <div class="identity-info">
+            <span class="profile-tag">MEMBRO DUST IN THE WIND</span>
+            <h2>{{ nome || 'Seu nome' }}</h2>
+            <p>{{ email }}</p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="form-card">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">INFORMAÇÕES PESSOAIS</span>
-          <h2>Dados da conta</h2>
-        </div>
-        <span class="edit-mark">✦</span>
-      </div>
-
-      <form (ngSubmit)="alterarPerfil()">
-        <div class="field-group">
-          <ion-label class="field-label">Nome</ion-label>
-          <ion-item class="profile-input" lines="none">
-            <ion-input
-              [(ngModel)]="nome"
-              name="nome"
-              placeholder="Digite seu nome"
-              required
-            ></ion-input>
-          </ion-item>
+      <section class="form-card">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">INFORMAÇÕES PESSOAIS</span>
+            <h2>Dados da conta</h2>
+          </div>
+          <span class="edit-mark">✦</span>
         </div>
 
-        <div class="field-group">
-          <ion-label class="field-label">Nova senha</ion-label>
-          <ion-item class="profile-input" lines="none">
-            <ion-input
-              [(ngModel)]="senha"
-              name="senha"
-              type="password"
-              placeholder="Digite uma nova senha"
-            ></ion-input>
-          </ion-item>
-          <p class="field-help">Deixe em branco se não quiser alterar sua senha.</p>
+        <form (ngSubmit)="alterarPerfil()">
+          <div class="field-group">
+            <ion-label class="field-label">Nome</ion-label>
+            <ion-item class="profile-input" lines="none">
+              <ion-input
+                [(ngModel)]="nome"
+                name="nome"
+                placeholder="Digite seu nome"
+                required
+              ></ion-input>
+            </ion-item>
+          </div>
+
+          <div class="field-group">
+            <ion-label class="field-label">E-mail</ion-label>
+            <ion-item class="profile-input" lines="none">
+              <ion-input
+                [value]="email"
+                type="email"
+                readonly
+              ></ion-input>
+            </ion-item>
+          </div>
+
+          <div class="field-group">
+            <ion-label class="field-label">Senha atual</ion-label>
+            <ion-item class="profile-input" lines="none">
+              <ion-input
+                [(ngModel)]="senhaAtual"
+                name="senhaAtual"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Informe sua senha atual"
+              ></ion-input>
+            </ion-item>
+          </div>
+
+          <div class="field-group">
+            <ion-label class="field-label">Nova senha</ion-label>
+            <ion-item class="profile-input" lines="none">
+              <ion-input
+                [(ngModel)]="senha"
+                name="senha"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Digite uma nova senha"
+              ></ion-input>
+            </ion-item>
+            <p class="field-help">
+              Deixe os campos de senha em branco se não quiser alterá-la.
+              A nova senha deve ter pelo menos 12 caracteres.
+            </p>
+          </div>
+
+          <ion-button
+            class="save-button"
+            expand="block"
+            type="submit"
+            [disabled]="salvando"
+          >
+            {{ salvando ? 'Salvando...' : 'Salvar alterações' }}
+            <span class="button-arrow">→</span>
+          </ion-button>
+        </form>
+      </section>
+
+      <section class="about-card">
+        <span class="eyebrow">SOBRE SUA CONTA</span>
+        <h2>Seu mundo, suas notícias.</h2>
+        <p>
+          Informação, esportes e tecnologia em um só lugar.
+          Personalize sua experiência e acompanhe o que importa.
+        </p>
+
+        <div class="member-info">
+          <span class="member-dot"></span>
+          <span>
+            Membro desde
+            {{ usuario?.createdAt | date:'MMMM yyyy' }}
+          </span>
         </div>
-
-        <ion-button class="save-button" expand="block" type="submit">
-          Salvar alterações
-          <span class="button-arrow">→</span>
-        </ion-button>
-      </form>
-    </section>
-
-    <section class="about-card">
-      <span class="eyebrow">SOBRE SUA CONTA</span>
-      <h2>Seu mundo, suas notícias.</h2>
-      <p>
-        Informação, esportes e tecnologia em um só lugar.
-        Personalize sua experiência e acompanhe o que importa.
-      </p>
-
-      <div class="member-info">
-        <span class="member-dot"></span>
-        <span>Membro desde janeiro de 2024</span>
-      </div>
-    </section>
+      </section>
+    </ng-container>
 
     <footer class="profile-footer">
       <span>DUST IN THE WIND</span>

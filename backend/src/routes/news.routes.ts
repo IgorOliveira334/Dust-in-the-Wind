@@ -22,15 +22,15 @@ newsRouter.get("/latest", async (_req, res) => {
   }
 
   try {
-    const params = new URLSearchParams({
-      apikey: env.NEWSDATA_API_KEY,
-      q: "futebol",
-      language: "pt"
-    });
 
     const upstream = await fetch(
-      `https://newsdata.io/api/1/latest?${params.toString()}`,
-      { signal: AbortSignal.timeout(10_000) }
+      "https://newsdata.io/api/1/latest?q=futebol&language=pt",
+      {
+        headers: {
+          "X-ACCESS-KEY": env.NEWSDATA_API_KEY!
+        },
+        signal: AbortSignal.timeout(10_000)
+      }
     );
 
     const payload: unknown = await upstream.json();

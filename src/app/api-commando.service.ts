@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage-angular';
 
@@ -5,42 +6,33 @@ import { Storage } from '@ionic/storage-angular';
   providedIn: 'root'
 })
 export class ApiCommandoService {
-
   private _storage: Storage | null = null;
 
-  constructor(private storage: Storage) {
+  constructor(private storage: Storage) {}
 
-  }
-
-  private async ensureStorageReady() {
+  private async ensureStorageReady(): Promise<void> {
     if (!this._storage) {
-      const storage = await this.storage.create();
-      this._storage = storage;
+      this._storage = await this.storage.create();
     }
   }
 
-  public async set(key: string, value: string) {
+  async set(key: string, value: string): Promise<void> {
     await this.ensureStorageReady();
-    const result = await this._storage!.set(key, value);
-    console.log('Set:', result);
+    await this._storage!.set(key, value);
   }
 
-  public async get(key: string) {
+  async get(key: string): Promise<string | null> {
     await this.ensureStorageReady();
-    const result = await this._storage!.get(key);
-    console.log('Get:', result);
-    return result;
+    return this._storage!.get(key);
   }
 
-  public async remove(key: string) {
+  async remove(key: string): Promise<void> {
     await this.ensureStorageReady();
     await this._storage!.remove(key);
-    console.log('Removed');
   }
 
-  public async clear() {
+  async clear(): Promise<void> {
     await this.ensureStorageReady();
     await this._storage!.clear();
-    console.log('Cleared');
   }
 }

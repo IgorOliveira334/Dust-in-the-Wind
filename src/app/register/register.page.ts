@@ -1,4 +1,5 @@
-﻿import { Component, inject } from '@angular/core';
+﻿
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -10,6 +11,7 @@ import {
 } from '@ionic/angular/standalone';
 import { FormsModule } from '@angular/forms';
 import { ToastController } from '@ionic/angular';
+import { ApiCommandoService } from '../api-commando.service';
 import { environment } from '../../environments/environment';
 
 @Component({
@@ -39,6 +41,7 @@ export class RegisterPage {
 
   private router = inject(Router);
   private toastController = inject(ToastController);
+  private storage = inject(ApiCommandoService);
 
   async register(): Promise<void> {
     if (this.loading) return;
@@ -94,6 +97,10 @@ export class RegisterPage {
           data.message || 'Não foi possível realizar o cadastro.'
         );
       }
+
+      // Remove a sessão anterior após o cadastro ser confirmado.
+      await this.storage.remove('token');
+      await this.storage.remove('user');
 
       this.password = '';
       this.confirmPassword = '';
