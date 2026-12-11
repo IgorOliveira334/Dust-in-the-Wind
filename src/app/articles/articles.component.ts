@@ -21,7 +21,7 @@ import {
 type GamesTab = 'live' | 'upcoming' | 'recent';
 
 @Component({
-  selector: 'articles',
+  selector: 'app-articles',
   templateUrl: './articles.component.html',
   styleUrls: ['./articles.component.scss'],
   standalone: true,

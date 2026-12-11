@@ -127,7 +127,7 @@
 
             @if (
             activeTab === 'live' &&
-            game.fixture.status.elapsed != null
+            game.fixture.status.elapsed !== null && game.fixture.status.elapsed !== undefined
             ) {
             <p class="elapsed-time">
               {{ game.fixture.status.elapsed }}'
