@@ -1,13 +1,14 @@
-// src/app/news/news.page.ts
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { CommonModule, DatePipe } from '@angular/common';
 import {
-  IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton, // Embora não usados diretamente aqui, são importações comuns
-  IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonSpinner, IonImg
+  IonCard,
+  IonCardHeader,
+  IonCardTitle,
+  IonCardSubtitle,
+  IonCardContent,
+  IonSpinner,
+  IonImg
 } from '@ionic/angular/standalone';
-import { DatePipe } from '@angular/common'; // Importe DatePipe para o pipe 'date'
 
 interface NewsArticle {
   title: string;
@@ -18,54 +19,88 @@ interface NewsArticle {
   source_id: string;
 }
 
+interface NewsApiResponse {
+  status?: string;
+  results?: NewsArticle[];
+  message?: string;
+}
+
 @Component({
-  selector: 'app-news', // Este é o seletor que usaremos na página 'folder'
+  selector: 'app-news',
   templateUrl: './news.page.html',
   styleUrls: ['./news.page.scss'],
   standalone: true,
   imports: [
-    CommonModule, FormsModule, DatePipe, // Adicione DatePipe aqui
-    IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton,
-    IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-    IonSpinner, IonImg
+    CommonModule,
+    DatePipe,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardSubtitle,
+    IonCardContent,
+    IonSpinner,
+    IonImg
   ]
 })
 export class NewsPage implements OnInit {
   news: NewsArticle[] = [];
-  isLoading: boolean = true;
+  isLoading = true;
   error: string | null = null;
 
-  constructor() { }
-
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadNews();
   }
 
-  async loadNews() {
+  async loadNews(): Promise<void> {
     this.isLoading = true;
     this.error = null;
+
     try {
-      // Use a API Key fornecida
-      const response = await fetch("https://newsdata.io/api/1/latest?apikey=pub_5953053e1ae14046a9f06577d62c28c7&q=futebol&language=pt" );
+      const response = await fetch('/api/news/latest');
+
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(`Erro ao carregar notícias (HTTP ${response.status}).`);
       }
-      const data = await response.json();
-      if (data.results && data.results.length > 0) {
-        this.news = data.results.filter((article: NewsArticle) => article.image_url); // Filtra artigos sem imagem
-      } else {
-        this.news = [];
-        this.error = "Nenhuma notícia de futebol encontrada.";
+
+      const data: NewsApiResponse = await response.json();
+
+      if (data.status === 'error') {
+        throw new Error(data.message || 'A API recusou a solicitação.');
       }
-    } catch (e: any) {
-      console.error("Erro ao carregar notícias:", e);
-      this.error = `Falha ao carregar notícias: ${e.message}. Tente novamente mais tarde.`;
+
+      this.news = (data.results || []).filter(
+        article =>
+          !!article.title &&
+          !!article.link &&
+          !!article.image_url
+      );
+
+      if (this.news.length === 0) {
+        this.error = 'Nenhuma notícia de futebol disponível no momento.';
+      }
+    } catch (error: unknown) {
+      console.error('Erro ao carregar notícias:', error);
+
+      this.news = [];
+      this.error = error instanceof Error
+        ? error.message
+        : 'Não foi possível carregar as notícias. Tente novamente.';
     } finally {
       this.isLoading = false;
     }
   }
 
-  openNewsLink(url: string) {
-    window.open(url, '_blank');
+  openNewsLink(url: string): void {
+    try {
+      const parsedUrl = new URL(url);
+
+      if (parsedUrl.protocol !== 'https:') {
+        return;
+      }
+
+      window.open(parsedUrl.href, '_blank', 'noopener,noreferrer');
+    } catch {
+      console.error('Link de notícia inválido.');
+    }
   }
 }

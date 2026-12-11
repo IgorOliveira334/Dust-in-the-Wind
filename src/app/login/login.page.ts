@@ -1,9 +1,18 @@
-import { Component, inject, OnInit } from '@angular/core';
+
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { IonContent, IonInput, IonButton, IonItem, IonLabel, IonImg } from '@ionic/angular/standalone';
+import {
+  IonContent,
+  IonInput,
+  IonButton,
+  IonLabel,
+  IonImg
+} from '@ionic/angular/standalone';
 import { FormsModule } from '@angular/forms';
-import { ApiCommandoService } from '../api-commando.service';
 import { ToastController } from '@ionic/angular';
+import { ApiCommandoService } from '../api-commando.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -11,84 +20,109 @@ import { ToastController } from '@ionic/angular';
   styleUrls: ['./login.page.scss'],
   standalone: true,
   imports: [
+    CommonModule,
     IonContent,
     IonInput,
     IonButton,
-    IonItem,
     IonLabel,
-    FormsModule,
     IonImg,
+    FormsModule
   ]
 })
-export class LoginPage implements OnInit {
+export class LoginPage {
   email = '';
   password = '';
-  private router: Router = inject(Router);
+  showPassword = false;
+  loading = false;
 
-  constructor(
-    private storage: ApiCommandoService,
-    private toastController: ToastController
-  ) {}
+  private router = inject(Router);
+  private storage = inject(ApiCommandoService);
+  private toastController = inject(ToastController);
 
-  ngOnInit() {}
+  async login(): Promise<void> {
+    if (this.loading) return;
 
-  navigateToRegister() {
-    this.router.navigate(['/register']);
-  }
+    const email = this.email.trim();
 
-  async login() {
-    if (!this.email.trim() || !this.password) {
-      await this.showToast('Informe seu e-mail e sua senha.', 'warning');
+    if (!email || !this.password) {
+      await this.showToast('Preencha o e-mail e a senha.', 'warning');
       return;
     }
 
-    await this.compLogin(this.email.trim(), this.password);
-  }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      await this.showToast('Digite um e-mail válido.', 'warning');
+      return;
+    }
 
-  async compLogin(logInEmail: string, logInSenha: string) {
-    const body = JSON.stringify({ email: logInEmail, pswrd: logInSenha });
+    this.loading = true;
 
     try {
-      // TODO: mover a URL para a configuração de ambiente e usar o endpoint
-      // HTTPS do backend antes de publicar uma versão de produção.
-      const response = await fetch('http://localhost:8080/api/users/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body,
-      });
+      const response = await fetch(
+        `${environment.apiBaseUrl}/auth/login`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email,
+            password: this.password
+          })
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error('Não foi possível entrar. Verifique seus dados e tente novamente.');
+        throw new Error(
+          data.message || 'Não foi possível realizar o login.'
+        );
       }
 
-      const data = await response.json();
-
-      if (!data?.token) {
-        throw new Error('O servidor não retornou um token de autenticação válido.');
+      if (!data.token || !data.user) {
+        throw new Error('O servidor retornou uma resposta inválida.');
       }
 
       await this.storage.set('token', data.token);
-      if (data.master !== undefined) {
-        await this.storage.set('master', String(data.master));
-      }
+      await this.storage.set('user', JSON.stringify(data.user));
 
-      await this.showToast(data.message || 'Login realizado com sucesso.', 'success');
-    } catch (error) {
-      console.error('Falha no login:', error instanceof Error ? error.message : 'Erro inesperado');
-      await this.showToast(
-        error instanceof Error ? error.message : 'Erro inesperado ao conectar ao servidor.',
-        'danger'
-      );
+      this.password = '';
+      this.showPassword = false;
+
+      await this.showToast('Login realizado com sucesso!', 'success');
+      await this.router.navigate(['/perfil']);
+
+    } catch (error: unknown) {
+      const message = error instanceof Error
+        ? error.message
+        : 'Não foi possível conectar ao servidor.';
+
+      await this.showToast(message, 'danger');
+
+    } finally {
+      this.loading = false;
     }
   }
 
-  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
+  async navigateToRegister(): Promise<void> {
+    await this.router.navigate(['/register']);
+  }
+
+  async navigateToRecover(): Promise<void> {
+    await this.router.navigate(['/recover']);
+  }
+
+  private async showToast(
+    message: string,
+    color: 'success' | 'warning' | 'danger'
+  ): Promise<void> {
     const toast = await this.toastController.create({
       message,
       duration: 2500,
       position: 'bottom',
-      color,
+      color
     });
+
     await toast.present();
   }
 }

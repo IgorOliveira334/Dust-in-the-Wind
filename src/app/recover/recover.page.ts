@@ -1,20 +1,131 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { Component, OnInit, inject } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
+import { HttpErrorResponse } from "@angular/common/http";
+import {
+  IonContent,
+  IonInput,
+  IonButton
+} from "@ionic/angular/standalone";
+import { environment } from "../../environments/environment";
 
 @Component({
-  selector: 'app-recover',
-  templateUrl: './recover.page.html',
-  styleUrls: ['./recover.page.scss'],
+  selector: "app-recover",
+  templateUrl: "./recover.page.html",
+  styleUrls: ["./recover.page.scss"],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule]
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    IonContent,
+    IonInput,
+    IonButton
+  ]
 })
 export class RecoverPage implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
-  constructor() { }
+  email = "";
+  password = "";
+  confirmPassword = "";
+  token = "";
+  message = "";
+  isError = false;
+  loading = false;
 
-  ngOnInit() {
+  ngOnInit(): void {
+    this.token = this.route.snapshot.queryParamMap.get("token") ?? "";
   }
 
+  async recoverPassword(): Promise<void> {
+    if (this.loading) return;
+
+    if (this.token) {
+      await this.resetPassword();
+      return;
+    }
+
+    const normalizedEmail = this.email.trim();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      this.setFeedback("Informe um endereço de e-mail válido.", true);
+      return;
+    }
+
+    this.loading = true;
+    this.message = "";
+
+    try {
+      const response = await fetch(`${environment.apiBaseUrl}/auth/forgot-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: normalizedEmail })
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.message || "Não foi possível solicitar a recuperação.");
+      }
+
+      this.setFeedback(
+        data.message || "Se o e-mail estiver cadastrado, você receberá instruções para redefinir a senha.",
+        false
+      );
+    } catch (error: unknown) {
+      this.setFeedback(
+        error instanceof Error ? error.message : "Não foi possível conectar ao servidor.",
+        true
+      );
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  private async resetPassword(): Promise<void> {
+    if (this.password.length < 12 || this.password.length > 72) {
+      this.setFeedback("A senha deve ter entre 12 e 72 caracteres.", true);
+      return;
+    }
+
+    if (this.password !== this.confirmPassword) {
+      this.setFeedback("As senhas não coincidem.", true);
+      return;
+    }
+
+    this.loading = true;
+    this.message = "";
+
+    try {
+      const response = await fetch(`${environment.apiBaseUrl}/auth/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: this.token, password: this.password })
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.message || "Não foi possível redefinir a senha.");
+      }
+
+      this.setFeedback(data.message || "Senha redefinida com sucesso.", false);
+      this.password = "";
+      this.confirmPassword = "";
+      await this.router.navigate(["/login"]);
+    } catch (error: unknown) {
+      this.setFeedback(
+        error instanceof Error ? error.message : "Não foi possível conectar ao servidor.",
+        true
+      );
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  private setFeedback(message: string, isError: boolean): void {
+    this.message = message;
+    this.isError = isError;
+  }
 }

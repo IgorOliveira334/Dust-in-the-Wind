@@ -1,13 +1,75 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>recover</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="auth-page">
+  <div class="auth-container">
+    <div class="logo-container">
+      <img src="assets/icon/wind-mark.svg" alt="DUST IN THE WIND" class="logo">
+      <span class="brand-name">DUST IN THE WIND</span>
+    </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">recover</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <div class="auth-card">
+      <span class="eyebrow">RECUPERAÇÃO DE ACESSO</span>
+
+      @if (token) {
+        <h1>Crie uma nova senha</h1>
+        <p class="description">Escolha uma senha nova com pelo menos 12 caracteres.</p>
+        <form (ngSubmit)="recoverPassword()">
+          <label for="password">Nova senha</label>
+          <ion-input
+            id="password"
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            autocomplete="new-password"
+            placeholder="Mínimo de 12 caracteres"
+            required>
+          </ion-input>
+
+          <label for="confirmPassword">Confirme a nova senha</label>
+          <ion-input
+            id="confirmPassword"
+            type="password"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            autocomplete="new-password"
+            placeholder="Digite novamente"
+            required>
+          </ion-input>
+
+          <ion-button expand="block" type="submit" [disabled]="loading">
+            {{ loading ? 'Salvando...' : 'Redefinir senha' }}
+          </ion-button>
+        </form>
+      } @else {
+        <h1>Esqueceu sua senha?</h1>
+        <p class="description">
+          Informe seu e-mail cadastrado. Se ele estiver associado a uma conta, enviaremos instruções para redefinir sua senha.
+        </p>
+        <form (ngSubmit)="recoverPassword()">
+          <label for="email">E-mail</label>
+          <ion-input
+            id="email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="seuemail@exemplo.com"
+            autocomplete="email"
+            required>
+          </ion-input>
+
+          <ion-button expand="block" type="submit" [disabled]="loading">
+            {{ loading ? 'Enviando...' : 'Enviar instruções' }}
+          </ion-button>
+        </form>
+      }
+
+      @if (message) {
+        <p class="feedback" [class.error]="isError" role="status" aria-live="polite">
+          {{ message }}
+        </p>
+      }
+
+      <a routerLink="/login" class="back-link">← Voltar para o login</a>
+    </div>
+
+    <p class="footer-text">SEU MUNDO, SUAS NOTÍCIAS.</p>
+  </div>
 </ion-content>

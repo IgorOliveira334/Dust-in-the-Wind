@@ -1,34 +1,125 @@
-<ion-content class="login-page">
-      <div class="logo-container">
-        <div class="logo">
-          <ion-img
-            src="../../assets/icon/favicon.png"
-            alt="The Wisconsin State Capitol building in Madison, WI at night"
-          ></ion-img>
+﻿<ion-content class="login-page">
+  <main class="auth-page">
+    <div class="logo-container">
+      <div class="logo">
+        <ion-img
+          src="assets/icon/wind-mark.svg"
+          alt="Logo DUST IN THE WIND"
+        ></ion-img>
+      </div>
+    </div>
+
+    <header class="auth-heading">
+      <span class="eyebrow">FAÇA PARTE</span>
+      <h1>Crie seu <span>espaço.</span></h1>
+      <p>Cadastre-se para acompanhar o que importa para você.</p>
+    </header>
+
+    <form class="form-container" (ngSubmit)="register()">
+      <div class="custom-input">
+        <ion-label position="stacked">Nome completo</ion-label>
+        <ion-input
+          type="text"
+          [(ngModel)]="name"
+          name="name"
+          placeholder="Digite seu nome"
+          autocomplete="name"
+          required
+        ></ion-input>
+      </div>
+
+      <div class="custom-input">
+        <ion-label position="stacked">E-mail</ion-label>
+        <ion-input
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="seuemail@exemplo.com"
+          autocomplete="email"
+          inputmode="email"
+          required
+        ></ion-input>
+      </div>
+
+      <div class="custom-input">
+        <ion-label position="stacked">Senha</ion-label>
+        <div class="password-row">
+          <ion-input
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Mínimo de 12 caracteres"
+            autocomplete="new-password"
+            required
+          ></ion-input>
+
+          <button
+            type="button"
+            class="visibility-button"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+          >
+            {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+          </button>
         </div>
       </div>
-      
-      <div class="form-container">
-        <ion-item class="custom-input">
-          <ion-label position="stacked">Nome</ion-label>
-          <ion-input type="name" [(ngModel)]="name"></ion-input>
-        </ion-item>
 
-        <ion-item class="custom-input">
-          <ion-label position="stacked">Email</ion-label>
-          <ion-input type="email" [(ngModel)]="email"></ion-input>
-        </ion-item>
-        
-        <ion-item class="custom-input">
-          <ion-label position="stacked">Senha</ion-label>
-          <ion-input type="password" [(ngModel)]="password"></ion-input>
-        </ion-item>
-        <ion-item class="custom-input">
-          <ion-checkbox [(ngModel)]="master" (click)="clickar()">Sou ADM</ion-checkbox>
-        </ion-item>
-        
-        <ion-button expand="block" fill="outline" class="register-button">
-          Cadastrar
-        </ion-button>
+      <div class="custom-input">
+        <ion-label position="stacked">Confirmar senha</ion-label>
+        <div class="password-row">
+          <ion-input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            placeholder="Digite a senha novamente"
+            autocomplete="new-password"
+            required
+          ></ion-input>
+
+          <button
+            type="button"
+            class="visibility-button"
+            (click)="showConfirmPassword = !showConfirmPassword"
+            [attr.aria-label]="showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'"
+          >
+            {{ showConfirmPassword ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </div>
       </div>
-    </ion-content>
+
+      <p class="password-help">
+        Use pelo menos 12 caracteres para criar sua senha.
+      </p>
+
+      <ion-button
+        expand="block"
+        type="submit"
+        class="register-button"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Criando conta...' : 'Criar minha conta' }}
+        <span *ngIf="!loading" class="button-arrow">→</span>
+      </ion-button>
+
+      <div class="separator">
+        <span>JÁ TEM UMA CONTA?</span>
+      </div>
+
+      <ion-button
+        expand="block"
+        type="button"
+        fill="outline"
+        class="login-button"
+        (click)="navigateToLogin()"
+        [disabled]="loading"
+      >
+        Voltar para o Login
+      </ion-button>
+    </form>
+
+    <footer class="auth-footer">
+      <span>DUST IN THE WIND</span>
+      <span>SEU MUNDO, SUAS NOTÍCIAS.</span>
+    </footer>
+  </main>
+</ion-content>

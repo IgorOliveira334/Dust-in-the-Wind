@@ -1,57 +1,91 @@
-/* src/app/placares/placares.page.scss */
 
-ion-header {
-  --background: #1C8C79; /* Cor de fundo principal do cabeçalho */
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); /* Sombra mais pronunciada para profundidade */
-  transition: background-color 0.3s ease; /* Transição suave para a cor de fundo */
+:host {
+  --diw-bg: #090b0a;
+  --diw-card: #111613;
+  --diw-green: #a3ff65;
+  --diw-white: #f5f7f4;
+  display: block;
 }
 
-ion-toolbar {
-  --background: #1C8C79; /* Garante que a barra de ferramentas tenha a mesma cor de fundo */
-  --color: #ffffff; /* Cor do texto e ícones na barra de ferramentas */
-  padding: 0 15px; /* Preenchimento horizontal para espaçamento */
-  min-height: 64px; /* Altura mínima para o toolbar */
+.diw-header {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  z-index: 10;
 }
 
-.logo {
-  height: 45px; /* Altura do logotipo */
-  width: auto; /* Largura automática para manter a proporção */
-  margin-left: 5px; /* Pequena margem à esquerda */
-  vertical-align: middle; /* Alinha verticalmente */
-  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.3)); /* Sombra sutil no logo */
+.diw-toolbar {
+  --background: #090b0a;
+  --color: var(--diw-white);
+  --border-color: rgba(163, 255, 101, 0.15);
+
+  min-height: 76px;
+  padding: 0 22px;
+  border-bottom: 1px solid rgba(163, 255, 101, 0.13);
 }
 
-ion-title {
-  color: #ffffff; /* Cor do texto do título */
-  font-size: 1.6em; /* Tamanho da fonte maior para o título */
-  font-weight: 700; /* Negrito mais forte */
-  text-align: center; /* Centraliza o texto do título */
-  padding-inline: 0; /* Remove preenchimento padrão */
-  flex-grow: 1; /* Permite que o título ocupe o espaço disponível */
-  letter-spacing: 0.5px; /* Espaçamento entre letras */
+.nav-logo {
+  display: block;
+  width: 43px;
+  height: 43px;
+  margin-right: 13px;
+  border-radius: 12px;
+  object-fit: contain;
 }
 
-ion-buttons {
+.nav-title {
   display: flex;
-  align-items: center; /* Alinha os itens verticalmente ao centro */
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 8px;
+  text-align: left;
 }
 
-ion-menu-button {
-  --color: #ffffff; /* Cor do ícone do botão de menu */
-  font-size: 1.8em; /* Tamanho maior para o ícone do menu */
+.title-main {
+  color: var(--diw-white);
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 1.1px;
 }
 
-/* Ajustes para telas menores */
-@media (max-width: 768px) {
-  ion-toolbar {
-    min-height: 56px; /* Altura padrão do toolbar em mobile */
+.title-section {
+  color: var(--diw-green);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.nav-menu-button {
+  --color: var(--diw-green);
+  --background-hover: rgba(163, 255, 101, 0.08);
+  --border-radius: 12px;
+  font-size: 1.65rem;
+}
+
+.diw-content {
+  --background: #090b0a;
+}
+
+@media (max-width: 600px) {
+  .diw-toolbar {
+    min-height: 64px;
+    padding: 0 12px;
   }
 
-  ion-title {
-    font-size: 1.3em; /* Reduz o tamanho da fonte em telas menores */
+  .nav-logo {
+    width: 37px;
+    height: 37px;
+    margin-right: 8px;
   }
 
-  .logo {
-    height: 40px; /* Reduz o tamanho do logotipo em telas menores */
+  .title-main {
+    font-size: 0.78rem;
+    letter-spacing: 0.7px;
+  }
+
+  .title-section {
+    font-size: 0.57rem;
+  }
+
+  .nav-menu-button {
+    font-size: 1.5rem;
   }
 }

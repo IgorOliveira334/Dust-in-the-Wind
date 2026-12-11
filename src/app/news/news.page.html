@@ -1,29 +1,73 @@
-<!-- src/app/news/news.page.html -->
-<!-- O cabeçalho será fornecido pela página 'folder' -->
 
 <div class="news-container">
+
   @if (isLoading) {
     <div class="loading-spinner-wrapper">
       <ion-spinner name="crescent"></ion-spinner>
+      <p>Carregando notícias...</p>
     </div>
+
   } @else if (error) {
     <p class="error-message">{{ error }}</p>
+
   } @else if (news.length === 0) {
-    <p class="no-news-message">Nenhuma notícia de futebol disponível no momento.</p>
+    <p class="no-news-message">
+      Nenhuma notícia de futebol disponível no momento.
+    </p>
+
   } @else {
-    @for (article of news; track article.link) {
-      <ion-card class="news-card" (click)="openNewsLink(article.link)">
+
+    @for (article of news; track article.link; let first = $first) {
+
+      <ion-card
+        class="news-card"
+        [class.featured-news-card]="first"
+        (click)="openNewsLink(article.link)"
+      >
+
         @if (article.image_url) {
-          <ion-img [src]="article.image_url" alt="{{ article.title }}"></ion-img>
+          <ion-img
+            [src]="article.image_url"
+            [alt]="article.title"
+          ></ion-img>
         }
+
         <ion-card-header>
-          <ion-card-title>{{ article.title }}</ion-card-title>
-          <ion-card-subtitle>{{ article.source_id }} - {{ article.pubDate | date:'shortDate' }}</ion-card-subtitle>
+
+          @if (first) {
+            <span class="featured-badge">
+              <span class="featured-dot"></span>
+              DESTAQUE
+            </span>
+          }
+
+          <span class="news-category">FUTEBOL</span>
+
+          <ion-card-title>
+            {{ article.title }}
+          </ion-card-title>
+
+          <ion-card-subtitle>
+            {{ article.source_id }}
+            <span class="meta-separator">•</span>
+            {{ article.pubDate | date:'dd/MM/yyyy' }}
+          </ion-card-subtitle>
+
         </ion-card-header>
+
         <ion-card-content>
           <p>{{ article.description }}</p>
+
+          <span class="read-more">
+            Ler notícia
+            <span>→</span>
+          </span>
         </ion-card-content>
+
       </ion-card>
+
     }
+
   }
+
 </div>

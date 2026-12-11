@@ -1,24 +1,45 @@
 <ion-app>
-  <!-- O menu fica aqui -->
-  <ion-menu contentId="main-content" type="overlay" side="end">
+  <ion-menu class="diw-menu" contentId="main-content" type="overlay" side="end">
     <ion-content>
-      <ion-list id="inbox-list">
-        <ion-list-header>Football</ion-list-header>
-        <ion-note>Oi&#64; Fulano de Tal</ion-note>
+      <div class="menu-brand">
+        <img src="assets/icon/wind-mark.svg" alt="DUST IN THE WIND" class="menu-logo" />
 
-        @for (p of appPages; track p.url) { <!-- Melhorado o track para p.url -->
+        <div class="menu-brand-text">
+          <strong>DUST IN THE WIND</strong>
+          <span>SEU MUNDO, SUAS NOTÍCIAS.</span>
+        </div>
+      </div>
+
+      <div class="menu-profile">
+        <span class="profile-label">BEM-VINDO</span>
+        <strong>Explore seu mundo.</strong>
+        <p>Informação, esportes e tecnologia em um só lugar.</p>
+      </div>
+
+      <ion-list id="inbox-list">
+        <ion-list-header>NAVEGAÇÃO</ion-list-header>
+
+        @for (p of appPages; track p.url) {
         <ion-menu-toggle auto-hide="false">
-          <ion-item routerDirection="root" [routerLink]="[p.url]" lines="none" detail="false" routerLinkActive="selected">
+          <ion-item routerDirection="root" [routerLink]="[p.url]" lines="none" detail="false"
+            routerLinkActive="selected">
             <ion-icon aria-hidden="true" slot="start" [name]="p.icon"></ion-icon>
+
             <ion-label>{{ p.title }}</ion-label>
+
+            <span class="menu-arrow">›</span>
           </ion-item>
         </ion-menu-toggle>
         }
       </ion-list>
+
+      <div class="menu-footer">
+        <span class="footer-line"></span>
+        <p>INFORMAÇÃO SEM LIMITES.</p>
+        <span>© DUST IN THE WIND</span>
+      </div>
     </ion-content>
   </ion-menu>
 
-  <!-- A área de conteúdo (router-outlet) fica aqui, como irmão do menu -->
   <ion-router-outlet id="main-content"></ion-router-outlet>
-  
 </ion-app>

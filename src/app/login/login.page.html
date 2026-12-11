@@ -1,34 +1,92 @@
-<ion-content class="login-page">
-      <div class="logo-container">
-        <div class="logo">
-          <ion-img
-            src="../../assets/icon/favicon.png"
-            alt="The Wisconsin State Capitol building in Madison, WI at night"
-          ></ion-img>
+﻿<ion-content class="login-page">
+  <main class="auth-page">
+    <div class="logo-container">
+      <div class="logo">
+        <ion-img
+          src="assets/icon/wind-mark.svg"
+          alt="Logo DUST IN THE WIND"
+        ></ion-img>
+      </div>
+    </div>
+
+    <header class="auth-heading">
+      <span class="eyebrow">BEM-VINDO DE VOLTA</span>
+      <h1>Entre no seu <span>mundo.</span></h1>
+      <p>Acesse sua conta e acompanhe o que importa.</p>
+    </header>
+
+    <form class="form-container" (ngSubmit)="login()">
+      <div class="custom-input">
+        <ion-label position="stacked">E-mail</ion-label>
+        <ion-input
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="seuemail@exemplo.com"
+          autocomplete="email"
+          inputmode="email"
+          required
+        ></ion-input>
+      </div>
+
+      <div class="custom-input">
+        <ion-label position="stacked">Senha</ion-label>
+        <div class="password-row">
+          <ion-input
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Digite sua senha"
+            autocomplete="current-password"
+            required
+          ></ion-input>
+
+          <button
+            type="button"
+            class="visibility-button"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+          >
+            {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+          </button>
         </div>
       </div>
-      
-      <div class="form-container">
-        <ion-item class="custom-input">
-          <ion-label position="stacked">Email</ion-label>
-          <ion-input type="email" [(ngModel)]="email"></ion-input>
-        </ion-item>
-        
-        <ion-item class="custom-input">
-          <ion-label position="stacked">Senha</ion-label>
-          <ion-input type="password" [(ngModel)]="password"></ion-input>
-        </ion-item>
-        
-        <ion-button expand="block" class="login-button" (click)="login()">
-          Entrar
-        </ion-button>
-        
-        <ion-button expand="block" fill="outline" class="register-button" (click)="navigateToRegister()">
-          Cadastrar
-        </ion-button>
-        
-        <div class="forgot-password">
-          <a href="#">Esqueci minha senha</a>
-        </div>
+
+      <div class="forgot-password">
+        <button type="button" (click)="navigateToRecover()">
+          Esqueci minha senha
+        </button>
       </div>
-    </ion-content>
+
+      <ion-button
+        expand="block"
+        type="submit"
+        class="login-button"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Entrando...' : 'Entrar na minha conta' }}
+        <span *ngIf="!loading" class="button-arrow">→</span>
+      </ion-button>
+
+      <div class="separator">
+        <span>AINDA NÃO TEM UMA CONTA?</span>
+      </div>
+
+      <ion-button
+        expand="block"
+        type="button"
+        fill="outline"
+        class="register-button"
+        (click)="navigateToRegister()"
+        [disabled]="loading"
+      >
+        Criar minha conta
+      </ion-button>
+    </form>
+
+    <footer class="auth-footer">
+      <span>DUST IN THE WIND</span>
+      <span>SEU MUNDO, SUAS NOTÍCIAS.</span>
+    </footer>
+  </main>
+</ion-content>

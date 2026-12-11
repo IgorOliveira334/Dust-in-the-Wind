@@ -6,7 +6,14 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3333),
   DATABASE_URL: z.string().min(1, "DATABASE_URL não foi configurada."),
   JWT_SECRET: z.string().min(32, "JWT_SECRET precisa ter pelo menos 32 caracteres."),
-  CORS_ORIGINS: z.string().default("http://localhost:8100,http://localhost:4200")
+  CORS_ORIGINS: z.string().default("http://localhost:8100,http://localhost:4200"),
+  APP_BASE_URL: z.string().url().default("http://localhost:8100"),
+  API_FOOTBALL_KEY: z.string().min(1).optional(),
+  NEWSDATA_API_KEY: z.string().min(1).optional(),
+  OPENROUTER_API_KEY: z.string().min(1).optional(),
+  OPENROUTER_MODEL: z.string().min(1).default("openrouter/free"),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  RESEND_FROM: z.string().min(1).optional()
 });
 
 const parsed = envSchema.safeParse(process.env);

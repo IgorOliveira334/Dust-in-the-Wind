@@ -1,39 +1,143 @@
-<!-- src/app/folder/folder.page.html -->
-<ion-header collapse="fade" style="background-color: #1C8C79;">
+
+<ion-header class="site-header">
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <img
+        src="assets/icon/wind-mark.svg"
+        alt="Símbolo DUST IN THE WIND"
+        class="logo"
+      />
+    </ion-buttons>
+
+    <div class="brand-name">DUST IN THE WIND</div>
+
     <ion-buttons slot="end">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
-    <ion-buttons slot="start">
-      <img src="assets/icon/favicon.png" alt="Logo" class="logo" />
-    </ion-buttons>
-    <ion-title style="text-align: center;">Meu App de Futebol</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div id="container">
-    <!-- Seu conteúdo existente: Swiper -->
-    <swiper-container [slidesPerView]="1" navigation="true" [loop]="true" autoplay="false" [pagination]="{type: 'bullets', clickable: true}" >
-      <swiper-slide>
-        <iframe width="90%" height="auto" src="https://youtube.com/embed/8uSBCkXUCAc?si=3GDNWby76Q1mf_en" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      </swiper-slide>
-      <swiper-slide>
-        <img src="assets/icon/favicon.png" alt="Logo" class="logo" />
-      </swiper-slide>
-      <swiper-slide>
-        <img src="assets/icon/favicon.png" alt="Logo" class="logo" />
-      </swiper-slide>
-    </swiper-container>
 
-    <!-- O div com a classe "content" agora está vazio, pois seu conteúdo foi removido -->
-    <div class="content">
-      {{ apiContent }}
-      <!-- Conteúdo de boas-vindas e content-box removidos daqui -->
-    </div>
+  <main id="container">
 
-    <!-- O título "Últimas Notícias de Futebol" também foi removido -->
-    <app-news></app-news>
+    <!-- APRESENTAÇÃO PRINCIPAL -->
+    <section class="hero">
 
-  </div>
+      <div class="hero-content">
+
+        <span class="hero-label">
+          SEU PORTAL DE INFORMAÇÃO
+        </span>
+
+        <h1>
+          Seu mundo,<br />
+          <span>suas notícias.</span>
+        </h1>
+
+        <p>
+          Informação, esportes e tecnologia
+          em um só lugar.
+        </p>
+
+        <a href="#ultimas-noticias" class="explore-button">
+          Explorar
+          <span>→</span>
+        </a>
+
+        <div class="hero-footer">
+          <span>INFORMAÇÃO</span>
+          <span>•</span>
+          <span>ESPORTES</span>
+          <span>•</span>
+          <span>TECNOLOGIA</span>
+        </div>
+
+      </div>
+
+      <div class="hero-decoration">
+        <div class="decoration-circle"></div>
+        <span class="decoration-text">D.I.W.</span>
+      </div>
+
+    </section>
+
+    <!-- CONTEÚDO EM DESTAQUE -->
+    <section class="featured-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-label">FIQUE POR DENTRO</span>
+          <h2>Em destaque<span>.</span></h2>
+        </div>
+      </div>
+
+      <swiper-container
+        [slidesPerView]="1"
+        navigation="true"
+        [loop]="true"
+        autoplay="false"
+        [pagination]="{
+          type: 'bullets',
+          clickable: true
+        }"
+      >
+
+        <swiper-slide>
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube.com/embed/8uSBCkXUCAc"
+              title="Vídeo em destaque"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <p class="slide-caption">Conteúdo em destaque</p>
+        </swiper-slide>
+
+        <swiper-slide>
+          <img
+            src="assets/icon/wind-mark.svg"
+            alt="Símbolo DUST IN THE WIND"
+            class="featured-logo"
+          />
+          <p class="slide-caption">Seu mundo, suas notícias.</p>
+        </swiper-slide>
+
+        <swiper-slide>
+          <img
+            src="assets/icon/wind-mark.svg"
+            alt="Símbolo DUST IN THE WIND"
+            class="featured-logo"
+          />
+          <p class="slide-caption">Informação em um só lugar.</p>
+        </swiper-slide>
+
+      </swiper-container>
+
+    </section>
+
+    <!-- NOTÍCIAS -->
+    <section id="ultimas-noticias" class="news-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-label">ACOMPANHE O QUE ACONTECE</span>
+          <h2>Últimas notícias<span>.</span></h2>
+        </div>
+      </div>
+
+      <app-news></app-news>
+
+    </section>
+
+    <!-- RODAPÉ -->
+    <footer class="site-footer">
+      <strong>DUST IN THE WIND</strong>
+      <p>Seu mundo, suas notícias.</p>
+    </footer>
+
+  </main>
+
 </ion-content>

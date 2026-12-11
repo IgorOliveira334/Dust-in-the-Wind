@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
-import { FormsModule } from '@angular/forms';
+import { provideRouter } from '@angular/router';
 import { LoginPage } from './login.page';
+import { ApiCommandoService } from '../api-commando.service';
 
 describe('LoginPage', () => {
   let component: LoginPage;
@@ -11,8 +12,17 @@ describe('LoginPage', () => {
     await TestBed.configureTestingModule({
       imports: [
         IonicModule.forRoot(),
-        FormsModule,
         LoginPage
+      ],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ApiCommandoService,
+          useValue: {
+            set: jasmine.createSpy('set').and.resolveTo(undefined),
+            get: jasmine.createSpy('get').and.resolveTo(null)
+          }
+        }
       ]
     }).compileComponents();
 
@@ -30,12 +40,12 @@ describe('LoginPage', () => {
     expect(component.password).toBe('');
   });
 
-  it('should have all required UI elements', () => {
+  it('should render the login form controls', () => {
     const compiled = fixture.nativeElement;
     expect(compiled.querySelector('.logo-container')).toBeTruthy();
     expect(compiled.querySelector('.logo ion-img')).toBeTruthy();
-    expect(compiled.querySelector('ion-item ion-label[position="stacked"]')).toBeTruthy();
+    expect(compiled.querySelector('ion-label[position="stacked"]')).toBeTruthy();
     expect(compiled.querySelectorAll('ion-button').length).toBe(2);
-    expect(compiled.querySelector('.forgot-password a')).toBeTruthy();
+    expect(compiled.querySelector('.forgot-password button')).toBeTruthy();
   });
 });
