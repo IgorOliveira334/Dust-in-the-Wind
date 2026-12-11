@@ -1,7 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonAvatar, IonList, IonItem, IonLabel, IonButton } from '@ionic/angular/standalone';
+
+import {
+  IonContent,
+  IonHeader,
+  IonToolbar,
+  IonButtons,
+  IonMenuButton,
+  IonAvatar,
+  IonButton,
+  IonTitle,
+  IonInput,
+  IonItem,
+  IonLabel
+} from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-perfil',
@@ -9,18 +22,19 @@ import { IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonAvatar
   styleUrls: ['./perfil.page.scss'],
   standalone: true,
   imports: [
+    CommonModule,
+    FormsModule,
     IonContent,
     IonHeader,
     IonToolbar,
     IonButtons,
     IonMenuButton,
-    IonAvatar,   // Adicionado para suportar <ion-avatar>
-    IonList,     // Adicionado para suportar <ion-list>
-    IonItem,     // Adicionado para suportar <ion-item>
-    IonLabel,    // Adicionado para suportar <ion-label>
-    IonButton,   // Adicionado para suportar <ion-button>
-    CommonModule,
-    FormsModule
+    IonAvatar,
+    IonButton,
+    IonTitle,
+    IonInput,
+    IonItem,
+    IonLabel
   ],
 })
 export class PerfilPage implements OnInit {
@@ -32,7 +46,22 @@ export class PerfilPage implements OnInit {
   ngOnInit() {}
 
   alterarPerfil() {
-    // Aqui você pode implementar a lógica para salvar as alterações
-    alert('Nome e/ou senha alterados!');
+    this.nome = this.nome.trim();
+
+    if (!this.nome) {
+      alert('Por favor, informe seu nome.');
+      return;
+    }
+
+    if (this.senha && this.senha.length < 6) {
+      alert('A nova senha deve ter pelo menos 6 caracteres.');
+      return;
+    }
+
+    this.senha = '';
+
+    alert(
+      'Dados atualizados nesta tela! A gravação permanente da conta ainda precisa ser conectada ao backend.'
+    );
   }
 }
