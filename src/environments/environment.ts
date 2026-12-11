@@ -1,11 +1,10 @@
-// src/environments/environment.ts
+// Configurações usadas durante o desenvolvimento local.
 export const environment = {
   production: false,
+  apiBaseUrl: '/api',
 
-  // Chave da NewsAPI
+  // Estas chaves são placeholders. Não coloque credenciais reais no frontend.
   newsApiKey: 'SUA_CHAVE_AQUI',
-
-  // Chave da API-FOOTBALL
   apiFootballKey: 'SUA_CHAVE_AQUI'
 };
 
@@ -42,4 +41,4 @@ export const apiCommando = {
       url: "/users/login/recover/:token",
     }
   ]
-}
+};
