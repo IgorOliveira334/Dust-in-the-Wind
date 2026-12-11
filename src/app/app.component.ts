@@ -1,20 +1,16 @@
-// src/app/app.component.ts
-import { Component } from '@angular/core'; // Removido OnInit, pois ngOnInit está vazio
+import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
-  IonMenu, IonContent, IonList, IonListHeader, IonNote, IonMenuToggle,
-  IonItem, IonIcon, IonLabel, NavController, IonApp, IonRouterOutlet // Removido IonRouterLink, pois RouterLink já é usado
+  IonMenu, IonContent, IonList, IonListHeader, IonMenuToggle,
+  IonItem, IonIcon, IonLabel, IonApp, IonRouterOutlet
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  homeOutline, // Padronizado para -outline
-  personOutline, // Padronizado para -outline
-  footballOutline, // Ícone para Placares
-  chatbubblesOutline // Ícone para Chatbot
-  // Se você tiver outros ícones para 'recover' ou 'register', adicione-os aqui também
-  // Ex: keyOutline, personAddOutline
+  homeOutline,
+  personOutline,
+  footballOutline,
+  chatbubblesOutline
 } from 'ionicons/icons';
-// Removido HttpClient, pois não está sendo usado neste componente
 
 @Component({
   selector: 'app-root',
@@ -30,43 +26,27 @@ import {
     IonContent,
     IonList,
     IonListHeader,
-    IonNote,
     IonMenuToggle,
     IonItem,
     IonIcon,
     IonLabel
-    // IonRouterLink foi removido, pois RouterLink já é o padrão para standalone
   ],
 })
 export class AppComponent {
   public appPages = [
-    { title: 'Home', url: '/folder/inbox', icon: 'home-outline' }, // Sua página principal com as notícias
-    { title: 'Placares ao Vivo', url: '/placares', icon: 'football-outline' }, // Novo item
-    { title: 'Chatbot', url: '/chatbot', icon: 'chatbubbles-outline' }, // Novo item
+    { title: 'Home', url: '/folder/inbox', icon: 'home-outline' },
+    { title: 'Placares ao Vivo', url: '/placares', icon: 'football-outline' },
+    { title: 'Chatbot', url: '/chatbot', icon: 'chatbubbles-outline' },
     { title: 'Perfil', url: '/perfil', icon: 'person-outline' },
     { title: 'Login', url: '/login', icon: 'person-outline' },
-    // Adicione aqui outros itens do seu menu, como Recover e Register, se houver
-    // Ex: { title: 'Recuperar Senha', url: '/recover', icon: 'key-outline' },
-    // Ex: { title: 'Registrar', url: '/register', icon: 'person-add-outline' },
   ];
 
-  constructor(public navCtrl: NavController) {
-    // Adicione todos os ícones usados no appPages e em outras partes do app
+  constructor() {
     addIcons({
       homeOutline,
       personOutline,
       footballOutline,
       chatbubblesOutline,
-      // Adicione aqui os ícones para Recover, Register, etc. se usar
-      // keyOutline,
-      // personAddOutline,
     });
   }
-
-  navigateTo(way: string) {
-    // Implement navigation logic here
-    this.navCtrl.navigateRoot(way);
-  }
-
-  // ngOnInit foi removido, pois estava vazio e OnInit não é mais importado
 }

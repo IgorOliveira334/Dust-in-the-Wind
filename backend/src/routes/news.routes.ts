@@ -1,8 +1,14 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { env } from "../config/env.js";
+import { TtlCache } from "../lib/ttl-cache.js";
+import { fetchUpstreamJson } from "../lib/upstream.js";
 
 export const newsRouter = Router();
+
+// A cota do NewsData é diária; notícias novas a cada 10 minutos bastam.
+const NEWS_TTL_MS = 10 * 60_000;
+const newsCache = new TtlCache<unknown>(5);
 
 newsRouter.use(rateLimit({
   windowMs: 60 * 1000,
@@ -22,28 +28,13 @@ newsRouter.get("/latest", async (_req, res) => {
   }
 
   try {
+    const url = "https://newsdata.io/api/1/latest?q=futebol&language=pt";
 
-    const upstream = await fetch(
-      "https://newsdata.io/api/1/latest?q=futebol&language=pt",
-      {
-        headers: {
-          "X-ACCESS-KEY": env.NEWSDATA_API_KEY!
-        },
-        signal: AbortSignal.timeout(10_000)
-      }
+    const payload = await newsCache.getOrLoad(url, NEWS_TTL_MS, () =>
+      fetchUpstreamJson(url, { "X-ACCESS-KEY": env.NEWSDATA_API_KEY! })
     );
 
-    const payload: unknown = await upstream.json();
-
-    if (!upstream.ok) {
-      console.error("NewsData respondeu com status:", upstream.status);
-      res.status(502).json({
-        status: "error",
-        message: "Não foi possível consultar as notícias agora."
-      });
-      return;
-    }
-
+    res.set("Cache-Control", `public, max-age=${Math.floor(NEWS_TTL_MS / 1000)}`);
     res.status(200).json(payload);
   } catch (error) {
     console.error(

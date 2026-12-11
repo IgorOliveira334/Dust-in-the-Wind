@@ -2,6 +2,8 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { env } from "../config/env.js";
+import { TtlCache } from "../lib/ttl-cache.js";
+import { fetchUpstreamJson } from "../lib/upstream.js";
 
 export const footballRouter = Router();
 
@@ -23,6 +25,12 @@ const providerLimiter = rateLimit({
 });
 
 footballRouter.use(providerLimiter);
+
+// A API-Football tem cota diária limitada. Placares ao vivo mudam rápido;
+// resultados e jogos de outras datas quase não mudam.
+const LIVE_TTL_MS = 60_000;
+const DATE_TTL_MS = 10 * 60_000;
+const fixturesCache = new TtlCache<unknown>();
 
 footballRouter.get("/fixtures", async (req, res) => {
   const parsed = fixtureQuerySchema.safeParse(req.query);
@@ -51,24 +59,14 @@ footballRouter.get("/fixtures", async (req, res) => {
   }
 
   try {
-    const upstream = await fetch(
-      `https://v3.football.api-sports.io/fixtures?${params.toString()}`,
-      {
-        headers: { "x-apisports-key": env.API_FOOTBALL_KEY },
-        signal: AbortSignal.timeout(10_000)
-      }
+    const url = `https://v3.football.api-sports.io/fixtures?${params.toString()}`;
+    const ttl = parsed.data.live ? LIVE_TTL_MS : DATE_TTL_MS;
+
+    const payload = await fixturesCache.getOrLoad(url, ttl, () =>
+      fetchUpstreamJson(url, { "x-apisports-key": env.API_FOOTBALL_KEY! })
     );
 
-    const payload: unknown = await upstream.json();
-
-    if (!upstream.ok) {
-      console.error("API-Football respondeu com status:", upstream.status);
-      res.status(502).json({
-        message: "Não foi possível consultar os dados de futebol agora."
-      });
-      return;
-    }
-
+    res.set("Cache-Control", `public, max-age=${Math.floor(ttl / 1000)}`);
     res.status(200).json(payload);
   } catch (error) {
     console.error(

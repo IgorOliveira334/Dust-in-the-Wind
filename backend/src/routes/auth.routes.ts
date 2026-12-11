@@ -6,7 +6,7 @@ import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { env } from "../config/env.js";
-import { requireAuth } from "../middleware/auth.middleware.js";
+import { passwordFingerprint, requireAuth } from "../middleware/auth.middleware.js";
 
 export const authRouter = Router();
 
@@ -73,9 +73,17 @@ const resetPasswordSchema = z.object({
   password: passwordSchema
 });
 
-function createAccessToken(user: { id: string; role: "USER" | "ADMIN" }) {
+// Hash fictício usado quando o e-mail não existe, para que o tempo de resposta
+// do login seja parecido nos dois casos e não revele quais e-mails têm conta.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("senha-ficticia-para-igualar-tempo", 12);
+
+function createAccessToken(user: {
+  id: string;
+  role: "USER" | "ADMIN";
+  passwordHash: string;
+}) {
   return jwt.sign(
-    { role: user.role },
+    { role: user.role, pwd: passwordFingerprint(user.passwordHash) },
     env.JWT_SECRET,
     { subject: user.id, expiresIn: "1h", issuer: "dust-in-the-wind-api" }
   );
@@ -155,9 +163,10 @@ authRouter.post("/login", authAttemptLimiter, async (req, res) => {
   const { email, password } = parsed.data;
   const user = await prisma.user.findUnique({ where: { email } });
 
-  const passwordMatches = user
-    ? await bcrypt.compare(password, user.passwordHash)
-    : false;
+  const passwordMatches = await bcrypt.compare(
+    password,
+    user?.passwordHash ?? DUMMY_PASSWORD_HASH
+  );
 
   if (!user || !passwordMatches) {
     res.status(401).json({
@@ -205,7 +214,10 @@ authRouter.post("/forgot-password", passwordResetLimiter, async (req, res) => {
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
-  await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
+  // Remove os tokens deste usuário e quaisquer tokens expirados acumulados.
+  await prisma.passwordResetToken.deleteMany({
+    where: { OR: [{ userId: user.id }, { expiresAt: { lt: new Date() } }] }
+  });
   await prisma.passwordResetToken.create({
     data: { userId: user.id, tokenHash, expiresAt }
   });
@@ -358,8 +370,18 @@ authRouter.patch("/me", requireAuth, async (req, res) => {
     }
   });
 
+  // Trocar a senha invalida os tokens antigos; devolve um novo para esta sessão.
+  const newToken = updateData.passwordHash
+    ? createAccessToken({
+        id: updatedUser.id,
+        role: updatedUser.role,
+        passwordHash: updateData.passwordHash
+      })
+    : undefined;
+
   res.json({
     message: "Perfil atualizado com sucesso.",
-    user: updatedUser
+    user: updatedUser,
+    ...(newToken ? { token: newToken } : {})
   });
 });
