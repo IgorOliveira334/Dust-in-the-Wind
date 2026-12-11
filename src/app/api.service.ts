@@ -1,5 +1,4 @@
-
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../environments/environment';
 
@@ -9,11 +8,7 @@ import { environment } from '../environments/environment';
 export class ApiService {
   private http = inject(HttpClient);
 
-  private readonly url = '/football-api/fixtures';
-
-  private readonly headers = new HttpHeaders({
-    'x-apisports-key': environment.apiFootballKey
-  });
+  private readonly url = `${environment.apiBaseUrl}/football/fixtures`;
 
   private formatDate(date: Date): string {
     const year = date.getFullYear();
@@ -24,9 +19,7 @@ export class ApiService {
   }
 
   getLiveScores() {
-    return this.http.get<any>(`${this.url}?live=all`, {
-      headers: this.headers
-    });
+    return this.http.get<any>(`${this.url}?live=all`);
   }
 
   // Partidas de amanhã
@@ -37,8 +30,7 @@ export class ApiService {
     const date = this.formatDate(tomorrow);
 
     return this.http.get<any>(
-      `${this.url}?date=${date}&timezone=America/Sao_Paulo`,
-      { headers: this.headers }
+      `${this.url}?date=${date}&timezone=America/Sao_Paulo`
     );
   }
 
@@ -50,8 +42,7 @@ export class ApiService {
     const date = this.formatDate(yesterday);
 
     return this.http.get<any>(
-      `${this.url}?date=${date}&timezone=America/Sao_Paulo`,
-      { headers: this.headers }
+      `${this.url}?date=${date}&timezone=America/Sao_Paulo`
     );
   }
 }
