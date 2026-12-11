@@ -1,3 +1,4 @@
+
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -19,6 +20,18 @@ const loginSchema = z.object({
   password: z.string().min(1).max(72)
 });
 
+const updateProfileSchema = z.object({
+  name: z.string().trim().min(2).max(100).optional(),
+  currentPassword: z.string().min(1).max(72).optional(),
+  newPassword: z.string().min(12).max(72).optional()
+}).refine(
+  (data) => data.name !== undefined || data.newPassword !== undefined,
+  { message: "Informe algum dado para atualizar." }
+).refine(
+  (data) => (data.newPassword !== undefined) === (data.currentPassword !== undefined),
+  { message: "Informe a senha atual e a nova senha." }
+);
+
 function createAccessToken(user: { id: string; role: "USER" | "ADMIN" }) {
   return jwt.sign(
     { role: user.role },
@@ -39,8 +52,12 @@ function publicUser(user: { id: string; name: string; email: string; role: "USER
 
 authRouter.post("/register", async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
+
   if (!parsed.success) {
-    res.status(400).json({ message: "Dados inválidos.", errors: parsed.error.flatten().fieldErrors });
+    res.status(400).json({
+      message: "Dados inválidos.",
+      errors: parsed.error.flatten().fieldErrors
+    });
     return;
   }
 
@@ -58,31 +75,43 @@ authRouter.post("/register", async (req, res) => {
       token: createAccessToken(user)
     });
   } catch (error) {
-    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
-      res.status(409).json({ message: "Não foi possível criar a conta com esses dados." });
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2002"
+    ) {
+      res.status(409).json({
+        message: "Não foi possível criar a conta com esses dados."
+      });
       return;
     }
+
     throw error;
   }
 });
 
 authRouter.post("/login", async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
+
   if (!parsed.success) {
-    res.status(400).json({ message: "Informe um e-mail e uma senha válidos." });
+    res.status(400).json({
+      message: "Informe um e-mail e uma senha válidos."
+    });
     return;
   }
 
   const { email, password } = parsed.data;
   const user = await prisma.user.findUnique({ where: { email } });
 
-  // Resposta genérica para não revelar se o e-mail está cadastrado.
   const passwordMatches = user
     ? await bcrypt.compare(password, user.passwordHash)
     : false;
 
   if (!user || !passwordMatches) {
-    res.status(401).json({ message: "E-mail ou senha incorretos." });
+    res.status(401).json({
+      message: "E-mail ou senha incorretos."
+    });
     return;
   }
 
@@ -96,13 +125,89 @@ authRouter.post("/login", async (req, res) => {
 authRouter.get("/me", requireAuth, async (req, res) => {
   const user = await prisma.user.findUnique({
     where: { id: req.authUser!.id },
-    select: { id: true, name: true, email: true, role: true, createdAt: true }
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true
+    }
   });
 
   if (!user) {
-    res.status(404).json({ message: "Usuário não encontrado." });
+    res.status(404).json({
+      message: "Usuário não encontrado."
+    });
     return;
   }
 
   res.json({ user });
+});
+
+// Atualização permanente do perfil
+authRouter.patch("/me", requireAuth, async (req, res) => {
+  const parsed = updateProfileSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({
+      message: "Dados inválidos.",
+      errors: parsed.error.flatten().fieldErrors
+    });
+    return;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: req.authUser!.id }
+  });
+
+  if (!user) {
+    res.status(404).json({
+      message: "Usuário não encontrado."
+    });
+    return;
+  }
+
+  const { name, currentPassword, newPassword } = parsed.data;
+
+  const updateData: {
+    name?: string;
+    passwordHash?: string;
+  } = {};
+
+  if (name !== undefined) {
+    updateData.name = name;
+  }
+
+  if (currentPassword && newPassword) {
+    const passwordMatches = await bcrypt.compare(
+      currentPassword,
+      user.passwordHash
+    );
+
+    if (!passwordMatches) {
+      res.status(401).json({
+        message: "A senha atual está incorreta."
+      });
+      return;
+    }
+
+    updateData.passwordHash = await bcrypt.hash(newPassword, 12);
+  }
+
+  const updatedUser = await prisma.user.update({
+    where: { id: user.id },
+    data: updateData,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true
+    }
+  });
+
+  res.json({
+    message: "Perfil atualizado com sucesso.",
+    user: updatedUser
+  });
 });
