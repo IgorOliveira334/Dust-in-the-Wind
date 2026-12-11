@@ -1,56 +1,122 @@
-<!-- src/app/chatbot/chatbot.page.html -->
-<ion-header class="chatbot-header">
+<ion-header class="chatbot-header site-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <!-- Logo à esquerda -->
-      <img src="assets/icon/favicon.png" alt="Logo do App" class="header-logo" />
+      <img
+        src="assets/icon/wind-mark.svg"
+        alt="Símbolo DUST IN THE WIND"
+        class="logo"
+      />
     </ion-buttons>
-    <ion-title>Chatbot de Futebol</ion-title>
+
+    <div class="brand-name">DUST IN THE WIND</div>
+
     <ion-buttons slot="end">
-      <!-- Botão de menu à direita -->
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="chatbot-content">
-  <ion-list lines="none" class="message-list">
-    <!-- Loop para exibir as mensagens -->
-    @for (message of messages; track $index) {
-      <ion-item
-        [class.user-message]="message.role === 'user'"
-        [class.assistant-message]="message.role === 'assistant'"
-      >
-        <!-- O ion-label é o próprio balão de mensagem -->
-        <ion-label>{{ message.content }}</ion-label>
-      </ion-item>
-    }
+  <main class="chat-shell">
+    <section class="chat-intro">
+      <span class="section-label">ASSISTENTE DUST IN THE WIND</span>
+      <h1>Converse sobre <span>futebol.</span></h1>
+      <p>
+        Tire dúvidas sobre times, campeonatos, partidas e o universo do futebol.
+        Sua conversa começa aqui.
+      </p>
+    </section>
 
-    <!-- Indicador de carregamento do assistente -->
-    @if (isLoading) {
-      <ion-item class="loading-message">
-        <ion-spinner name="dots"></ion-spinner>
-        <p>Digitando...</p>
-      </ion-item>
-    }
-  </ion-list>
+    <section class="conversation-panel" aria-label="Conversa com o assistente">
+      <div class="conversation-heading">
+        <div class="assistant-mark" aria-hidden="true">D.I.W.</div>
+        <div class="conversation-heading-text">
+          <strong>Assistente de futebol</strong>
+          <span>Informação e esporte em um só lugar.</span>
+        </div>
+        <span class="conversation-tag">CHAT</span>
+      </div>
+
+      <div class="message-list" aria-live="polite">
+        @for (message of messages; track $index) {
+          <div
+            class="message-row"
+            [class.user-message]="message.role === 'user'"
+            [class.assistant-message]="message.role === 'assistant'"
+          >
+            <div class="message-avatar" aria-hidden="true">
+              {{ message.role === 'user' ? 'VOCÊ' : 'DIW' }}
+            </div>
+
+            <div class="message-bubble">
+              <span class="message-author">
+                {{ message.role === 'user' ? 'Você' : 'DUST IN THE WIND' }}
+              </span>
+              <p>{{ message.content }}</p>
+            </div>
+          </div>
+        }
+
+        @if (isLoading) {
+          <div class="message-row assistant-message loading-message">
+            <div class="message-avatar" aria-hidden="true">DIW</div>
+            <div class="message-bubble">
+              <span class="message-author">DUST IN THE WIND</span>
+              <div class="typing-indicator">
+                <ion-spinner name="dots"></ion-spinner>
+                <span>Preparando resposta...</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (messages.length === 1) {
+        <div class="suggestions">
+          <span class="suggestions-label">PARA COMEÇAR</span>
+          <div class="suggestion-list">
+            <button type="button" (click)="useSuggestion('Quais são as principais notícias do futebol hoje?')">
+              Notícias do futebol
+            </button>
+            <button type="button" (click)="useSuggestion('Explique como funciona a fase de grupos de um campeonato.')">
+              Entender campeonatos
+            </button>
+            <button type="button" (click)="useSuggestion('Quais fatores devo observar ao analisar uma partida?')">
+              Analisar uma partida
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+
+    <p class="chat-disclaimer">
+      As respostas podem conter imprecisões. Confira informações importantes em fontes confiáveis.
+    </p>
+  </main>
 </ion-content>
 
 <ion-footer class="chatbot-footer">
   <ion-toolbar>
-    <ion-input
-      [(ngModel)]="userMessage"
-      placeholder="Pergunte sobre futebol..."
-      (keyup.enter)="sendMessage()"
-      class="message-input"
-      [disabled]="isLoading"
-    ></ion-input>
-    <ion-button
-      slot="end"
-      (click)="sendMessage()"
-      [disabled]="isLoading || !userMessage.trim()"
-    >
-      <ion-icon name="send-outline"></ion-icon>
-    </ion-button>
+    <div class="composer-wrap">
+      <ion-input
+        [(ngModel)]="userMessage"
+        placeholder="Escreva sua pergunta sobre futebol..."
+        (keyup.enter)="sendMessage()"
+        class="message-input"
+        [disabled]="isLoading"
+        maxlength="3000"
+        aria-label="Sua mensagem"
+      ></ion-input>
+
+      <ion-button
+        class="send-button"
+        aria-label="Enviar mensagem"
+        (click)="sendMessage()"
+        [disabled]="isLoading || !userMessage.trim()"
+      >
+        <ion-icon name="send-outline"></ion-icon>
+      </ion-button>
+    </div>
+    <p class="composer-hint">ENTER PARA ENVIAR · ATÉ 3.000 CARACTERES</p>
   </ion-toolbar>
 </ion-footer>
