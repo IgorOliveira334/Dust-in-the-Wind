@@ -4,7 +4,7 @@ import { FormsModule } from "@angular/forms";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import {
   IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton,
-  IonInput, IonButton, IonIcon, IonSpinner, IonList, IonItem, IonLabel, IonFooter
+  IonInput, IonButton, IonIcon, IonSpinner, IonFooter
 } from "@ionic/angular/standalone";
 import { addIcons } from "ionicons";
 import { sendOutline } from "ionicons/icons";
@@ -27,8 +27,8 @@ interface ChatResponse {
   standalone: true,
   imports: [
     CommonModule, FormsModule,
-    IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton,
-    IonInput, IonButton, IonIcon, IonSpinner, IonList, IonItem, IonLabel, IonFooter
+    IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton,
+    IonInput, IonButton, IonIcon, IonSpinner, IonFooter
   ]
 })
 export class ChatbotPage {
@@ -45,6 +45,11 @@ export class ChatbotPage {
 
   constructor() {
     addIcons({ sendOutline });
+  }
+
+  useSuggestion(prompt: string): void {
+    if (this.isLoading) return;
+    this.userMessage = prompt;
   }
 
   async sendMessage(): Promise<void> {
