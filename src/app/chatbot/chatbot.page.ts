@@ -3,8 +3,8 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import {
-  IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton,
-  IonInput, IonButton, IonIcon, IonSpinner, IonFooter
+  IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton,
+  IonButton, IonIcon, IonSpinner, IonFooter
 } from "@ionic/angular/standalone";
 import { addIcons } from "ionicons";
 import { sendOutline } from "ionicons/icons";
@@ -28,7 +28,7 @@ interface ChatResponse {
   imports: [
     CommonModule, FormsModule,
     IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton,
-    IonInput, IonButton, IonIcon, IonSpinner, IonFooter
+    IonButton, IonIcon, IonSpinner, IonFooter
   ]
 })
 export class ChatbotPage {
@@ -50,11 +50,18 @@ export class ChatbotPage {
   useSuggestion(prompt: string): void {
     if (this.isLoading) return;
     this.userMessage = prompt;
+    document.getElementById("chat-message")?.focus();
+  }
+
+  handleComposerKeydown(event: KeyboardEvent): void {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      void this.sendMessage();
+    }
   }
 
   async sendMessage(): Promise<void> {
     const currentMessage = this.userMessage.trim();
-
     if (!currentMessage || this.isLoading) return;
 
     if (currentMessage.length > 3000) {
@@ -68,7 +75,7 @@ export class ChatbotPage {
     this.messages.push({ role: "user", content: currentMessage });
     this.userMessage = "";
     this.isLoading = true;
-    void this.content?.scrollToBottom(300);
+    await this.scrollToLatest();
 
     try {
       const history = this.messages
@@ -76,9 +83,7 @@ export class ChatbotPage {
         .slice(-10);
 
       const response = await firstValueFrom(
-        this.http.post<ChatResponse>(`${environment.apiBaseUrl}/chat`, {
-          messages: history
-        })
+        this.http.post<ChatResponse>(`${environment.apiBaseUrl}/chat`, { messages: history })
       );
 
       const answer = response.message?.trim();
@@ -91,11 +96,15 @@ export class ChatbotPage {
         typeof error.error?.message === "string"
         ? error.error.message
         : "Não foi possível falar com o assistente agora. Tente novamente.";
-
       this.messages.push({ role: "assistant", content: message });
     } finally {
       this.isLoading = false;
-      void this.content?.scrollToBottom(300);
+      await this.scrollToLatest();
     }
+  }
+
+  private async scrollToLatest(): Promise<void> {
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    await this.content?.scrollToBottom(250);
   }
 }
