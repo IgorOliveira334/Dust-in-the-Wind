@@ -3,9 +3,8 @@ export const environment = {
   production: false,
   apiBaseUrl: '/api',
 
-  // Estas chaves são placeholders. Não coloque credenciais reais no frontend.
-  newsApiKey: 'SUA_CHAVE_AQUI',
-  apiFootballKey: 'SUA_CHAVE_AQUI'
+  // A chave da API de notícias será migrada para o backend na próxima etapa.
+  newsApiKey: 'SUA_CHAVE_AQUI'
 };
 
 export const apiCommando = {
