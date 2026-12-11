@@ -1,10 +1,7 @@
 // Configurações usadas durante o desenvolvimento local.
 export const environment = {
   production: false,
-  apiBaseUrl: '/api',
-
-  // A chave da API de notícias será migrada para o backend na próxima etapa.
-  newsApiKey: 'SUA_CHAVE_AQUI'
+  apiBaseUrl: '/api'
 };
 
 export const apiCommando = {
