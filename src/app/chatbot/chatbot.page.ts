@@ -1,146 +1,96 @@
-// src/app/chatbot/chatbot.page.ts
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, ViewChild, inject } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import {
   IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton,
-  IonInput, IonButton, IonIcon, IonSpinner, IonList, IonItem, IonLabel, IonText, IonFooter
-} from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { sendOutline } from 'ionicons/icons';
+  IonInput, IonButton, IonIcon, IonSpinner, IonList, IonItem, IonLabel, IonFooter
+} from "@ionic/angular/standalone";
+import { addIcons } from "ionicons";
+import { sendOutline } from "ionicons/icons";
+import { firstValueFrom } from "rxjs";
+import { environment } from "../../environments/environment";
 
 interface Message {
-  role: 'user' | 'assistant';
-  content: string; // Mantemos como string para a lógica interna do componente
+  role: "user" | "assistant";
+  content: string;
 }
 
-// Interface para o formato de mensagem que a API espera
-interface ApiMessageContent {
-  type: 'text';
-  text: string;
-}
-
-interface ApiMessage {
-  role: 'user' | 'assistant' | 'system';
-  content: ApiMessageContent[];
+interface ChatResponse {
+  message: string;
 }
 
 @Component({
-  selector: 'app-chatbot',
-  templateUrl: './chatbot.page.html',
-  styleUrls: ['./chatbot.page.scss'],
+  selector: "app-chatbot",
+  templateUrl: "./chatbot.page.html",
+  styleUrls: ["./chatbot.page.scss"],
   standalone: true,
   imports: [
     CommonModule, FormsModule,
     IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton,
-    IonInput, IonButton, IonIcon, IonSpinner, IonList, IonItem, IonLabel, IonText, IonFooter
+    IonInput, IonButton, IonIcon, IonSpinner, IonList, IonItem, IonLabel, IonFooter
   ]
 })
-export class ChatbotPage implements OnInit {
-  @ViewChild(IonContent, { static: false }) content!: IonContent;
+export class ChatbotPage {
+  @ViewChild(IonContent) content?: IonContent;
 
-  messages: Message[] = [];
-  userMessage: string = '';
-  isLoading: boolean = false;
+  private readonly http = inject(HttpClient);
+  readonly messages: Message[] = [{
+    role: "assistant",
+    content: "Olá! Sou seu assistente de futebol. Pergunte-me sobre times, campeonatos ou partidas."
+  }];
 
-  private readonly API_KEY = '';
-  private readonly MODEL = 'google/gemini-2.0-flash-exp:free';
-  private readonly API_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+  userMessage = "";
+  isLoading = false;
 
-  constructor( ) {
+  constructor() {
     addIcons({ sendOutline });
-    this.messages.push({
-      role: 'assistant',
-      content: 'Olá! Sou seu assistente de futebol. Pergunte-me sobre qualquer coisa relacionada a futebol!'
-    });
   }
 
-  ngOnInit() {}
+  async sendMessage(): Promise<void> {
+    const currentMessage = this.userMessage.trim();
 
-  async sendMessage() {
-    if (!this.userMessage.trim()) {
+    if (!currentMessage || this.isLoading) return;
+
+    if (currentMessage.length > 3000) {
+      this.messages.push({
+        role: "assistant",
+        content: "Sua mensagem é muito longa. Envie até 3.000 caracteres."
+      });
       return;
     }
 
-    const currentMessage = this.userMessage.trim();
-    this.messages.push({ role: 'user', content: currentMessage });
-    this.userMessage = '';
+    this.messages.push({ role: "user", content: currentMessage });
+    this.userMessage = "";
     this.isLoading = true;
-
-    setTimeout(() => {
-      this.content.scrollToBottom(300);
-    }, 100);
+    void this.content?.scrollToBottom(300);
 
     try {
-      const apiMessages: ApiMessage[] = [
-        {
-          role: 'system',
-          content: [{ type: 'text' as const, text: 'Você é um especialista em futebol. Responda apenas a perguntas relacionadas a futebol. Se a pergunta não for sobre futebol, responda educadamente que você só pode falar sobre futebol e peça para o usuário reformular a pergunta.' }]
-        },
-        ...this.messages.slice(-5).map(msg => ({
-          role: msg.role,
-          content: [{ type: 'text' as const, text: msg.content }]
-        }))
-      ];
+      const history = this.messages
+        .filter((message, index) => !(index === 0 && message.role === "assistant"))
+        .slice(-10);
 
-      const response = await fetch(this.API_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.API_KEY}`,
-          'HTTP-Referer': 'YOUR_SITE_URL', // Substitua pela URL do seu site em produção
-          'X-Title': 'Placares ao Vivo App', // Substitua pelo nome do seu app
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: this.MODEL,
-          messages: apiMessages
+      const response = await firstValueFrom(
+        this.http.post<ChatResponse>(`${environment.apiBaseUrl}/chat`, {
+          messages: history
         })
-      });
+      );
 
-      if (!response.ok) {
-        const errorBody = await response.json();
-        console.error('Erro da API:', response.status, response.statusText, errorBody);
-        throw new Error(`Erro da API: ${response.status} ${response.statusText || JSON.stringify(errorBody)}`);
-      }
-
-      const data = await response.json();
-      console.log('Resposta completa da API:', data); // LOG 1: Resposta completa
-
-      let assistantResponse: string = 'Não foi possível obter uma resposta válida.'; // Valor padrão
-
-      // Tenta extrair a resposta de forma mais robusta
-      if (data.choices && data.choices.length > 0 && data.choices[0].message) {
-        const messageContent = data.choices[0].message.content;
-
-        if (Array.isArray(messageContent) && messageContent.length > 0 && messageContent[0].type === 'text') {
-          assistantResponse = messageContent[0].text;
-        } else if (typeof messageContent === 'string') {
-          // Alguns modelos podem retornar o content como uma string diretamente
-          assistantResponse = messageContent;
-        } else {
-          console.warn('Formato de conteúdo da mensagem do assistente inesperado:', messageContent);
-          assistantResponse = 'Resposta do bot em formato inesperado.';
-        }
-      } else {
-        console.warn('Estrutura de resposta da API incompleta:', data);
-        assistantResponse = 'Resposta da API incompleta.';
-      }
-
-      console.log('Mensagem do assistente extraída:', assistantResponse); // LOG 2: Mensagem extraída
-
-      this.messages.push({ role: 'assistant', content: assistantResponse });
-
-    } catch (error: any) {
-      console.error('Erro ao enviar mensagem para o chatbot:', error);
+      const answer = response.message?.trim();
       this.messages.push({
-        role: 'assistant',
-        content: 'Desculpe, não consegui processar sua solicitação no momento. Por favor, tente novamente mais tarde.'
+        role: "assistant",
+        content: answer || "Não recebi uma resposta válida do assistente."
       });
+    } catch (error: unknown) {
+      const message = error instanceof HttpErrorResponse &&
+        typeof error.error?.message === "string"
+        ? error.error.message
+        : "Não foi possível falar com o assistente agora. Tente novamente.";
+
+      this.messages.push({ role: "assistant", content: message });
     } finally {
       this.isLoading = false;
-      setTimeout(() => {
-        this.content.scrollToBottom(300);
-      }, 100);
+      void this.content?.scrollToBottom(300);
     }
   }
 }
