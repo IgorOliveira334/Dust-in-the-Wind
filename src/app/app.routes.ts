@@ -1,42 +1,48 @@
-// src/app/app.routes.ts
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'folder/inbox', // Redireciona para a página 'folder' com o ID 'inbox'
-    pathMatch: 'full',
+    redirectTo: 'folder/inbox',
+    pathMatch: 'full'
   },
   {
-    path: 'folder/:id', // Rota para a sua página principal 'folder' (que agora contém as notícias)
+    path: 'folder/:id',
     loadComponent: () =>
-      import('./folder/folder.page').then((m) => m.FolderPage),
+      import('./folder/folder.page').then((module) => module.FolderPage)
   },
   {
     path: 'perfil',
-    loadComponent: () => import('./perfil/perfil.page').then( m => m.PerfilPage)
+    loadComponent: () =>
+      import('./perfil/perfil.page').then((module) => module.PerfilPage)
   },
   {
     path: 'login',
-    loadComponent: () => import('./login/login.page').then( m => m.LoginPage)
+    loadComponent: () =>
+      import('./login/login.page').then((module) => module.LoginPage)
   },
   {
     path: 'recover',
-    loadComponent: () => import('./recover/recover.page').then( m => m.RecoverPage)
+    loadComponent: () =>
+      import('./recover/recover.page').then((module) => module.RecoverPage)
   },
   {
     path: 'register',
-    loadComponent: () => import('./register/register.page').then( m => m.RegisterPage)
+    loadComponent: () =>
+      import('./register/register.page').then((module) => module.RegisterPage)
   },
   {
     path: 'placares',
-    loadComponent: () => import('./placares/placares.page').then( m => m.PlacaresPage)
+    loadComponent: () =>
+      import('./placares/placares.page').then((module) => module.PlacaresPage)
   },
   {
-    path: 'chatbot', // Rota para a página do Chatbot
-    loadComponent: () => import('./chatbot/chatbot.page').then( m => m.ChatbotPage)
+    path: 'chatbot',
+    loadComponent: () =>
+      import('./chatbot/chatbot.page').then((module) => module.ChatbotPage)
   },
-  // A rota 'news' foi removida, pois o componente NewsPage é agora parte da FolderPage.
-  // Se você precisar que 'news' seja uma página navegável separadamente no futuro,
-  // você pode adicioná-la de volta aqui.
+  {
+    path: '**',
+    redirectTo: 'folder/inbox'
+  }
 ];
