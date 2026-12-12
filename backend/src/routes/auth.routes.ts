@@ -3,10 +3,16 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { createHash, randomBytes } from "node:crypto";
 import rateLimit from "express-rate-limit";
-import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { env } from "../config/env.js";
 import { passwordFingerprint, requireAuth } from "../middleware/auth.middleware.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  updateProfileSchema
+} from "./auth.schemas.js";
 
 export const authRouter = Router();
 
@@ -29,48 +35,6 @@ const passwordResetLimiter = rateLimit({
   message: {
     message: "Muitas solicitações de recuperação. Tente novamente mais tarde."
   }
-});
-
-const passwordSchema = z.string().min(12).refine(
-  (value) => Buffer.byteLength(value, "utf8") <= 72,
-  "A senha deve ter no máximo 72 bytes em UTF-8."
-);
-
-const loginPasswordSchema = z.string().min(1).refine(
-  (value) => Buffer.byteLength(value, "utf8") <= 72,
-  "A senha informada é inválida."
-);
-
-const registerSchema = z.object({
-  name: z.string().trim().min(2).max(100),
-  email: z.string().trim().email().max(255).transform((value) => value.toLowerCase()),
-  password: passwordSchema
-});
-
-const loginSchema = z.object({
-  email: z.string().trim().email().max(255).transform((value) => value.toLowerCase()),
-  password: loginPasswordSchema
-});
-
-const updateProfileSchema = z.object({
-  name: z.string().trim().min(2).max(100).optional(),
-  currentPassword: loginPasswordSchema.optional(),
-  newPassword: passwordSchema.optional()
-}).refine(
-  (data) => data.name !== undefined || data.newPassword !== undefined,
-  { message: "Informe algum dado para atualizar." }
-).refine(
-  (data) => (data.newPassword !== undefined) === (data.currentPassword !== undefined),
-  { message: "Informe a senha atual e a nova senha." }
-);
-
-const forgotPasswordSchema = z.object({
-  email: z.string().trim().email().max(255).transform((value) => value.toLowerCase())
-});
-
-const resetPasswordSchema = z.object({
-  token: z.string().regex(/^[a-f0-9]{64}$/i),
-  password: passwordSchema
 });
 
 // Hash fictício usado quando o e-mail não existe, para que o tempo de resposta
