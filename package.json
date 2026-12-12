@@ -34,7 +34,7 @@
     "swiper": "^14.5.0",
     "tslib": "^2.9.1",
     "vidstack": "^1.15.7",
-    "zone.js": "~0.15.0"
+    "zone.js": "~0.16.3"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^19.0.0",
