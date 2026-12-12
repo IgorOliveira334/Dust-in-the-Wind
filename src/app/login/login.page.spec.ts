@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from "'@ionic/angular/lazy'";
 import { provideRouter } from '@angular/router';
 import { LoginPage } from './login.page';
 import { ApiCommandoService } from '../api-commando.service';
