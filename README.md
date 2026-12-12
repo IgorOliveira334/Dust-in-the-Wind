@@ -27,7 +27,7 @@ A disponibilidade de alguns recursos depende da configuração das APIs e dos se
 | Ionic 8 | Componentes de interface |
 | TypeScript | Lógica e tipagem |
 | SCSS | Estilização |
-| Capacitor 7 | Integração com recursos nativos |
+| Capacitor 9 | Integração com recursos nativos |
 | RxJS | Operações assíncronas |
 | Ionic Storage | Persistência local |
 | API-Football | Consulta de placares |
