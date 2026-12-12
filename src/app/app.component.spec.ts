@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { IonicModule } from ""@ionic/angular/lazy"";
+import { IonicModule } from '@ionic/angular/lazy';
 import { provideRouter } from "@angular/router";
 import { AppComponent } from "./app.component";
 
