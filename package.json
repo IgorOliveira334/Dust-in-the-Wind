@@ -29,7 +29,7 @@
     "@capacitor/status-bar": "^9.0.2",
     "@ionic/angular": "^8.0.0",
     "@ionic/storage-angular": "^4.0.0",
-    "ionicons": "^7.0.0",
+    "ionicons": "^8.1.1",
     "rxjs": "~7.8.0",
     "swiper": "^11.2.6",
     "tslib": "^2.9.1",
