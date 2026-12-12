@@ -9,6 +9,9 @@ updates:
       # Angular 19 só aceita TypeScript <5.9; não propor uma versão incompatível.
       - dependency-name: "typescript"
         versions: [">=5.9.0"]
+      # Angular 19 exige Zone.js ~0.15.x; não elevar para 0.16.x antes da migração.
+      - dependency-name: "zone.js"
+        versions: [">=0.16.0"]
       # O toolkit 13 exige Angular DevKit 21/22; manter a linha 12 até migrar Angular.
       - dependency-name: "@ionic/angular-toolkit"
         update-types: ["version-update:semver-major"]
