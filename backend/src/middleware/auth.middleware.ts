@@ -4,8 +4,6 @@ import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { passwordFingerprint } from "../lib/password-fingerprint.js";
 
-export { passwordFingerprint } from "../lib/password-fingerprint.js";
-
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const authorization = req.header("authorization");
   const [scheme, token, extra] = authorization?.trim().split(/\s+/) ?? [];
