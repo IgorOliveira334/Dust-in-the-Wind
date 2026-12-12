@@ -6,24 +6,19 @@ updates:
       interval: daily
     open-pull-requests-limit: 10
     ignore:
-      # Angular 19 só aceita TypeScript <5.9; não propor uma versão incompatível.
-      - dependency-name: "typescript"
-        versions: [">=5.9.0"]
-      # O toolkit 13 exige Angular DevKit 21/22; manter a linha 12 até migrar Angular.
-      - dependency-name: "@ionic/angular-toolkit"
-        update-types: ["version-update:semver-major"]
-      # ESLint 10 exige uma atualização coordenada do angular-eslint.
+      # ESLint 10 requires a coordinated angular-eslint migration.
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
     groups:
-      angular:
+      angular-framework-migration:
         patterns:
           - "@angular/*"
           - "@angular-eslint/*"
+          - "@ionic/angular-toolkit"
+          - "typescript"
       frontend-tooling:
         patterns:
           - "eslint*"
-          - "typescript"
           - "karma*"
       swiper:
         patterns:
