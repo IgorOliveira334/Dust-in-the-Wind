@@ -24,3 +24,21 @@ updates:
     schedule:
       interval: daily
     open-pull-requests-limit: 10
+    groups:
+      prisma:
+        patterns:
+          - "prisma"
+          - "@prisma/*"
+          - "effect"
+      backend-runtime:
+        patterns:
+          - "express*"
+          - "helmet"
+          - "jsonwebtoken"
+          - "zod"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
