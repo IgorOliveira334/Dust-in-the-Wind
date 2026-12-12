@@ -28,7 +28,6 @@ model PasswordResetToken {
   createdAt DateTime @default(now()) @map("created_at")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
   @@map("password_reset_tokens")
 }
 
