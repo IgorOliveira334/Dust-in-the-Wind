@@ -1,17 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
-import { createHash } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { passwordFingerprint } from "../lib/password-fingerprint.js";
 
-/**
- * Impressão digital curta do hash da senha atual. Vai dentro do JWT e é
- * conferida a cada requisição: quando a senha muda (troca no perfil ou
- * redefinição por e-mail), todos os tokens emitidos antes deixam de valer.
- */
-export function passwordFingerprint(passwordHash: string): string {
-  return createHash("sha256").update(passwordHash).digest("hex").slice(0, 16);
-}
+export { passwordFingerprint } from "../lib/password-fingerprint.js";
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const authorization = req.header("authorization");
