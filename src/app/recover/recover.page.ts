@@ -114,9 +114,8 @@ export class RecoverPage implements OnInit {
       );
       this.password = "";
       this.confirmPassword = "";
-      // Mantém a tela visível para que a confirmação seja lida.
-      // O link "Voltar para o login" continua disponível abaixo.
-      this.token = "";
+      // Mantém o formulário de redefinição visível para que a confirmação
+      // seja lida. O link "Voltar para o login" continua disponível abaixo.
     } catch (error: unknown) {
       this.setFeedback(
         error instanceof Error ? error.message : "Não foi possível conectar ao servidor.",
