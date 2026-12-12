@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter } from '@angular/router';
 import { LoginPage } from './login.page';
 import { ApiCommandoService } from '../api-commando.service';
@@ -11,10 +11,10 @@ describe('LoginPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        IonicModule.forRoot(),
         LoginPage
       ],
       providers: [
+        provideIonicAngular(),
         provideRouter([]),
         {
           provide: ApiCommandoService,
