@@ -1,13 +1,13 @@
 import { TestBed } from "@angular/core/testing";
-import { IonicModule } from "@ionic/angular";
+import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter } from "@angular/router";
 import { AppComponent } from "./app.component";
 
 describe("AppComponent", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [IonicModule.forRoot(), AppComponent],
-      providers: [provideRouter([])]
+      imports: [AppComponent],
+      providers: [provideIonicAngular(), provideRouter([])]
     }).compileComponents();
   });
 

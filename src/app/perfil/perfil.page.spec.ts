@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { IonicModule } from "@ionic/angular";
+import { provideIonicAngular } from '@ionic/angular';
 import { Router, provideRouter } from "@angular/router";
 import { ApiCommandoService } from "../api-commando.service";
 import { PerfilPage } from "./perfil.page";
@@ -16,8 +16,9 @@ describe("PerfilPage", () => {
     storage.remove.and.resolveTo(undefined);
 
     await TestBed.configureTestingModule({
-      imports: [IonicModule.forRoot(), PerfilPage],
+      imports: [PerfilPage],
       providers: [
+        provideIonicAngular(),
         provideRouter([]),
         { provide: ApiCommandoService, useValue: storage }
       ]
