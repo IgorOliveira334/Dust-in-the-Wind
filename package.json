@@ -31,7 +31,7 @@
     "@ionic/storage-angular": "^4.0.0",
     "ionicons": "^7.0.0",
     "rxjs": "~7.8.0",
-    "swiper": "^11.2.6",
+    "swiper": "^14.5.0",
     "tslib": "^2.9.1",
     "vidstack": "^1.12.13",
     "zone.js": "~0.15.0"
