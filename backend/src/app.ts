@@ -28,7 +28,9 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
-app.use(express.json({ limit: "10kb" }));
+// O histórico máximo do chatbot pode ultrapassar 10 KB; 64 KB cobre o
+// contrato atual (até 10 mensagens de 3.000 caracteres) com margem JSON.
+app.use(express.json({ limit: "64kb" }));
 
 app.get("/health", async (_req, res) => {
   try {
@@ -61,6 +63,18 @@ app.use((
 
   if (error instanceof SyntaxError && "body" in error) {
     res.status(400).json({ message: "JSON inválido." });
+    return;
+  }
+
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "type" in error &&
+    error.type === "entity.too.large"
+  ) {
+    res.status(413).json({
+      message: "A requisição é muito grande. Reduza o conteúdo e tente novamente."
+    });
     return;
   }
 
