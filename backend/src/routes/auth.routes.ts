@@ -214,12 +214,15 @@ authRouter.post("/forgot-password", passwordResetLimiter, async (req, res) => {
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
-  // Remove os tokens deste usuário e quaisquer tokens expirados acumulados.
+  // Limpa tokens expirados e atualiza atomicamente o token único do usuário.
+  // A restrição UNIQUE em user_id impede duplicatas sob requisições concorrentes.
   await prisma.passwordResetToken.deleteMany({
-    where: { OR: [{ userId: user.id }, { expiresAt: { lt: new Date() } }] }
+    where: { expiresAt: { lt: new Date() } }
   });
-  await prisma.passwordResetToken.create({
-    data: { userId: user.id, tokenHash, expiresAt }
+  await prisma.passwordResetToken.upsert({
+    where: { userId: user.id },
+    create: { userId: user.id, tokenHash, expiresAt },
+    update: { tokenHash, expiresAt, createdAt: new Date() }
   });
 
   const resetUrl = new URL("/recover", env.APP_BASE_URL);
@@ -243,14 +246,14 @@ authRouter.post("/forgot-password", passwordResetLimiter, async (req, res) => {
 
     if (!emailResponse.ok) {
       console.error("Resend respondeu com status:", emailResponse.status);
-      await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
+      await prisma.passwordResetToken.deleteMany({ where: { tokenHash } });
       res.status(502).json({
         message: "Não foi possível enviar o e-mail de recuperação agora."
       });
       return;
     }
   } catch (error) {
-    await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
+    await prisma.passwordResetToken.deleteMany({ where: { tokenHash } });
     console.error(
       "Falha ao enviar e-mail de recuperação:",
       error instanceof Error ? error.message : "Erro desconhecido"

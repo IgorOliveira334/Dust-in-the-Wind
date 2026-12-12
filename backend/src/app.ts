@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import { corsOrigins } from "./config/env.js";
+import { corsOrigins, env } from "./config/env.js";
 import { prisma } from "./lib/prisma.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { chatRouter } from "./routes/chat.routes.js";
@@ -11,7 +11,9 @@ import { newsRouter } from "./routes/news.routes.js";
 export const app = express();
 
 app.disable("x-powered-by");
-app.set("trust proxy", 1);
+// Não confie em X-Forwarded-For por padrão: configure TRUST_PROXY_HOPS
+// conforme a quantidade real de proxies reversos do ambiente.
+app.set("trust proxy", env.TRUST_PROXY_HOPS);
 
 app.use(helmet());
 
