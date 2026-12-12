@@ -1,26 +1,26 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: /
+    directory: "/"
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: daily
+    open-pull-requests-limit: 10
     groups:
       angular:
-        patterns: ["@angular/*", "@angular-devkit/*", "@angular-eslint/*"]
-      capacitor:
-        patterns: ["@capacitor/*"]
-      ionic:
-        patterns: ["@ionic/*", "ionicons"]
+        patterns:
+          - "@angular/*"
+          - "@angular-eslint/*"
+      frontend-tooling:
+        patterns:
+          - "eslint*"
+          - "typescript"
+          - "karma*"
+      swiper:
+        patterns:
+          - "swiper"
+
   - package-ecosystem: npm
-    directory: /backend
+    directory: "/backend"
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      prisma:
-        patterns: ["prisma", "@prisma/*"]
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
+      interval: daily
+    open-pull-requests-limit: 10
