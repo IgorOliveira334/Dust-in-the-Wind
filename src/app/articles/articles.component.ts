@@ -7,7 +7,7 @@ import {
   IonCardTitle,
   IonCardContent,
   IonSpinner
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 
 import { ApiService } from '../api.service';
 import { Subject, timer, of } from 'rxjs';
