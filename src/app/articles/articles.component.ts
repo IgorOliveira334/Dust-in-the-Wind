@@ -1,4 +1,4 @@
-
+ 
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -127,8 +127,10 @@ export class ArticlesComponent implements OnInit, OnDestroy {
   }
 
   loadLiveScores(): void {
-    // Atualiza a cada 30 minutos para economizar a cota da API.
-    timer(0, 30 * 60 * 1000).pipe(
+    // O backend mantém cache de 60 segundos para jogos ao vivo.
+    // Atualizar nessa frequência evita atraso de 30 minutos sem exceder
+    // a cota por usuário: consultas simultâneas reaproveitam o cache.
+    timer(0, 60 * 1000).pipe(
       switchMap(() => {
         this.liveLoading = this.liveGames.length === 0;
         this.liveError = '';

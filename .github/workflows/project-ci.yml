@@ -8,7 +8,6 @@ on:
 permissions:
   contents: read
 
-# Cancela execuções antigas da mesma branch quando chega um novo push.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -60,7 +59,7 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/dust_in_the_wind
 
   audit:
-    name: Dependency audit (informational)
+    name: Dependency audit
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -73,5 +72,6 @@ jobs:
       - name: Audit frontend (production dependencies)
         run: npm audit --omit=dev --audit-level=high
       - name: Audit backend (production dependencies)
+        if: always()
         run: npm audit --omit=dev --audit-level=high
         working-directory: backend

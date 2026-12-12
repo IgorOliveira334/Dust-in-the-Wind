@@ -289,15 +289,37 @@ authRouter.post("/reset-password", passwordResetLimiter, async (req, res) => {
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
 
-  await prisma.$transaction([
-    prisma.user.update({
+  // Consome o token dentro da mesma transação que altera a senha.
+  // deleteMany é condicional e atômico: somente uma requisição concorrente
+  // consegue remover o token ainda válido e prosseguir com a redefinição.
+  const resetCompleted = await prisma.$transaction(async (tx) => {
+    const consumed = await tx.passwordResetToken.deleteMany({
+      where: {
+        id: resetRecord.id,
+        expiresAt: { gt: new Date() }
+      }
+    });
+
+    if (consumed.count !== 1) return false;
+
+    await tx.user.update({
       where: { id: resetRecord.userId },
       data: { passwordHash }
-    }),
-    prisma.passwordResetToken.deleteMany({
+    });
+
+    await tx.passwordResetToken.deleteMany({
       where: { userId: resetRecord.userId }
-    })
-  ]);
+    });
+
+    return true;
+  });
+
+  if (!resetCompleted) {
+    res.status(400).json({
+      message: "O link de recuperação é inválido ou expirou. Solicite outro."
+    });
+    return;
+  }
 
   res.json({ message: "Senha redefinida com sucesso. Faça login novamente." });
 });

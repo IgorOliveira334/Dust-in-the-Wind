@@ -1,8 +1,7 @@
 import { Component, OnInit, inject } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute, Router, RouterLink } from "@angular/router";
-import { HttpErrorResponse } from "@angular/common/http";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 import {
   IonContent,
   IonInput,
@@ -26,7 +25,6 @@ import { environment } from "../../environments/environment";
 })
 export class RecoverPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
 
   email = "";
   password = "";
@@ -110,10 +108,14 @@ export class RecoverPage implements OnInit {
         throw new Error(data.message || "Não foi possível redefinir a senha.");
       }
 
-      this.setFeedback(data.message || "Senha redefinida com sucesso.", false);
+      this.setFeedback(
+        data.message || "Senha redefinida com sucesso. Faça login.",
+        false
+      );
       this.password = "";
       this.confirmPassword = "";
-      await this.router.navigate(["/login"]);
+      // Mantém o formulário de redefinição visível para que a confirmação
+      // seja lida. O link "Voltar para o login" continua disponível abaixo.
     } catch (error: unknown) {
       this.setFeedback(
         error instanceof Error ? error.message : "Não foi possível conectar ao servidor.",
