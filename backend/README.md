@@ -57,6 +57,7 @@ Configure no painel do serviço, nunca no Git:
 - `DATABASE_URL` (conexão com pooling para a aplicação)
 - `DIRECT_URL` (conexão direta para migrations; pode ser igual à DATABASE_URL se não houver pooler)
 - `JWT_SECRET`
+- `TRUST_PROXY_HOPS` com o número exato de proxies reversos confiáveis (0 por padrão; configure 1 somente se houver um proxy confiável à frente da API)
 - `NODE_ENV=production`
 - `CORS_ORIGINS` com a origem HTTPS real do frontend
 - `APP_BASE_URL` com a URL pública do frontend
@@ -83,7 +84,8 @@ cada uma mantém o seu.
 
 ## Segurança e pendências operacionais
 
-- Tokens de redefinição são aleatórios, armazenados somente como hash e expiram em 30 minutos; tokens expirados são removidos a cada novo pedido.
+- Tokens de redefinição são aleatórios, armazenados somente como hash e expiram em 30 minutos; há no máximo um token ativo por usuário, imposto por índice único no PostgreSQL, e tokens expirados são removidos a cada novo pedido.
+- O Express não confia em `X-Forwarded-For` por padrão (`TRUST_PROXY_HOPS=0`). Em produção atrás de proxy reverso, configure a quantidade real de saltos confiáveis para que HTTPS, IP do cliente e rate limit sejam interpretados corretamente; não use `1` sem confirmar a topologia.
 - O JWT carrega uma impressão digital da senha atual e é conferido no banco a cada requisição autenticada. Trocar ou redefinir a senha invalida todas as sessões antigas; `PATCH /api/auth/me` devolve um token novo quando a senha muda.
 - O login faz a comparação de senha mesmo quando o e-mail não existe, para o tempo de resposta não revelar quais e-mails têm conta.
 - `POST /api/chat` é público e limitado por IP. Quem precisar controlar custo do OpenRouter deve exigir autenticação nessa rota.
