@@ -5,7 +5,8 @@ import { createHash, randomBytes } from "node:crypto";
 import rateLimit from "express-rate-limit";
 import { prisma } from "../lib/prisma.js";
 import { env } from "../config/env.js";
-import { passwordFingerprint, requireAuth } from "../middleware/auth.middleware.js";
+import { passwordFingerprint } from "../lib/password-fingerprint.js";
+import { requireAuth } from "../middleware/auth.middleware.js";
 import {
   forgotPasswordSchema,
   loginSchema,
