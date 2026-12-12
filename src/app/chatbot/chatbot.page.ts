@@ -5,7 +5,7 @@ import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import {
   IonContent, IonHeader, IonToolbar, IonButtons, IonMenuButton,
   IonButton, IonIcon, IonSpinner, IonFooter
-} from "@ionic/angular/standalone";
+} from "@ionic/angular";
 import { addIcons } from "ionicons";
 import { sendOutline } from "ionicons/icons";
 import { firstValueFrom } from "rxjs";
