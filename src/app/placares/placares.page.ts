@@ -6,7 +6,7 @@ import {
   IonToolbar,
   IonButtons,
   IonMenuButton
-} from "@ionic/angular/standalone";
+} from "@ionic/angular";
 import { ArticlesComponent } from "../articles/articles.component";
 
 @Component({
