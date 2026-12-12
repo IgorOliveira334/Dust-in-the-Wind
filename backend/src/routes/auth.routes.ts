@@ -253,7 +253,7 @@ authRouter.post("/forgot-password", passwordResetLimiter, async (req, res) => {
       return;
     }
   } catch (error) {
-    await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
+    await prisma.passwordResetToken.deleteMany({ where: { tokenHash } });
     console.error(
       "Falha ao enviar e-mail de recuperação:",
       error instanceof Error ? error.message : "Erro desconhecido"
