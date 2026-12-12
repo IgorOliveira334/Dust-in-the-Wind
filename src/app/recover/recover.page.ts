@@ -6,7 +6,7 @@ import {
   IonContent,
   IonInput,
   IonButton
-} from "@ionic/angular/standalone";
+} from "@ionic/angular";
 import { environment } from "../../environments/environment";
 
 @Component({
