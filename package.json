@@ -34,7 +34,7 @@
     "swiper": "^14.5.0",
     "tslib": "^2.9.1",
     "vidstack": "^1.15.7",
-    "zone.js": "~0.16.3"
+    "zone.js": "~0.15.0"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^19.0.0",
@@ -47,7 +47,7 @@
     "@angular/compiler-cli": "^19.0.0",
     "@angular/language-service": "^19.0.0",
     "@capacitor/cli": "9.1.1",
-    "@ionic/angular-toolkit": "^13.0.0",
+    "@ionic/angular-toolkit": "^12.0.0",
     "@types/jasmine": "~5.1.0",
     "@typescript-eslint/eslint-plugin": "^8.18.0",
     "@typescript-eslint/parser": "^8.18.0",
