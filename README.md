@@ -1,136 +1,130 @@
 # Dust in the Wind
 
-Aplicação híbrida relacionada ao futebol, desenvolvida com **Ionic, Angular e TypeScript**. O projeto reúne áreas de notícias, consulta de placares, gerenciamento de conta e uma interface de chatbot.
+Aplicação híbrida voltada ao universo do futebol, desenvolvida com **Ionic, Angular e TypeScript**. O repositório reúne um frontend baseado em Angular/Ionic e um backend Node.js para intermediar parte das integrações externas.
 
 ## Visão geral
 
-A aplicação utiliza Angular para estruturar componentes e rotas, Ionic para os elementos de interface e Capacitor para integração com recursos de dispositivos móveis.
+O aplicativo organiza diferentes áreas em uma única interface: notícias, consulta de placares, telas de conta e uma interface de chatbot. O Ionic fornece os componentes de interface, o Angular organiza componentes, serviços e rotas, e o Capacitor dá suporte à preparação para plataformas móveis.
 
-A disponibilidade de alguns recursos depende da configuração das APIs e dos serviços externos utilizados pelo projeto.
+Alguns recursos dependem de serviços externos e de credenciais configuradas no ambiente. A disponibilidade dessas integrações varia conforme a configuração local e o provedor utilizado.
 
-## Funcionalidades
+## Funcionalidades e módulos
 
-- Navegação entre as principais áreas do aplicativo.
-- Área de notícias e conteúdo.
-- Consulta de placares por meio da API-Football.
-- Telas de login, cadastro, recuperação de acesso e perfil.
-- Interface de chatbot integrada ao serviço OpenRouter.
-- Armazenamento local com Ionic Storage.
-
-> **Importante:** recursos que utilizam serviços externos precisam de credenciais válidas. Não publique chaves privadas no repositório. A integração do chatbot e as consultas externas podem não funcionar até que sejam configuradas corretamente.
+- Navegação entre as áreas do aplicativo.
+- Seção de notícias e conteúdo relacionado a futebol.
+- Consulta de partidas e placares por meio da integração com API-Football.
+- Telas de cadastro, login, recuperação de acesso e perfil.
+- Interface de chatbot conectada ao serviço OpenRouter.
+- Persistência local com Ionic Storage.
+- Backend para intermediar chamadas externas e proteger credenciais que não devem ficar no cliente.
 
 ## Tecnologias
 
-| Tecnologia | Utilização |
+| Tecnologia | Papel no projeto |
 | --- | --- |
-| Angular 19 | Componentes, serviços e rotas |
-| Ionic 8 | Componentes de interface |
-| TypeScript | Lógica e tipagem |
+| Angular | Componentes, serviços e roteamento do frontend |
+| Ionic | Componentes e experiência de interface |
+| TypeScript | Implementação tipada do frontend |
 | SCSS | Estilização |
-| Capacitor 9 | Integração com recursos nativos |
-| RxJS | Operações assíncronas |
+| Capacitor | Integração e preparação para dispositivos móveis |
+| RxJS | Fluxos assíncronos |
 | Ionic Storage | Persistência local |
-| API-Football | Consulta de placares |
-| OpenRouter | Integração do chatbot |
+| Node.js | Execução do backend |
+| API-Football | Fonte externa para dados de partidas |
+| OpenRouter | Serviço utilizado pela interface de chatbot |
+
+As versões exatas das dependências estão registradas em `package.json` e nos arquivos de configuração do projeto.
 
 ## Requisitos
 
-- Node.js compatível com Angular 19.
-- Node.js 22.18 ou superior para o backend.
-- npm.
-- Android Studio e SDK Android, caso queira preparar uma versão Android.
-- Credenciais válidas para os serviços externos que exigem autenticação.
+- Node.js e npm compatíveis com as dependências do frontend.
+- Node.js 22.18 ou superior para o backend, conforme a configuração documentada.
+- Android Studio e SDK Android caso queira compilar e testar a versão Android.
+- Credenciais próprias para os serviços externos que exigem autenticação.
 
-## Como executar localmente
+## Executar localmente
 
-1. Clone o repositório:
+### 1. Clonar e instalar o frontend
 
-   ```bash
-   git clone https://github.com/IgorOliveira334/Dust-in-the-Wind.git
-   ```
+```bash
+git clone https://github.com/IgorOliveira334/Dust-in-the-Wind.git
+cd Dust-in-the-Wind
+npm install
+```
 
-2. Entre na pasta do projeto e instale as dependências do frontend:
+### 2. Instalar o backend
 
-   ```bash
-   cd Dust-in-the-Wind
-   npm install
-   ```
+Em outro terminal:
 
-3. Em outro terminal, instale as dependências do backend:
+```bash
+cd Dust-in-the-Wind/backend
+npm install
+```
 
-   ```bash
-   cd backend
-   npm install
-   ```
+### 3. Configurar variáveis de ambiente
 
-4. Configure as variáveis do backend: copie `backend/.env.example` para `backend/.env` e preencha `DATABASE_URL`, `JWT_SECRET` e `API_FOOTBALL_KEY`. Nunca envie o arquivo `.env` real ao GitHub.
+Copie `backend/.env.example` para `backend/.env` e preencha as variáveis exigidas pelo backend, como:
 
-5. Inicie o backend na pasta `backend`:
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `API_FOOTBALL_KEY`
 
-   ```bash
-   npm run dev
-   ```
+Use valores próprios para o ambiente local. Nunca envie o arquivo `.env` com credenciais reais ao GitHub.
 
-   Por padrão, a API fica disponível em `http://localhost:3333`.
+### 4. Iniciar o backend
 
-6. Na pasta raiz do projeto, inicie o frontend:
+Na pasta `backend`:
 
-   ```bash
-   npm start
-   ```
+```bash
+npm run dev
+```
 
-   O proxy de desenvolvimento em `proxy.conf.json` encaminha as chamadas `/api/*` para `http://localhost:3333/api/*`. Assim, o frontend usa o caminho relativo `/api` sem precisar fixar uma URL local no código.
+A configuração documentada utiliza a porta `3333` como padrão para a API local.
 
-## Integração da API-Football
+### 5. Iniciar o frontend
 
-As consultas de placares passam pelo endpoint `GET /api/football/fixtures` do backend. A chave fica somente na variável de ambiente `API_FOOTBALL_KEY` do servidor e não deve ser colocada nos arquivos Angular.
+Na raiz do projeto:
 
-O endpoint aceita uma destas opções:
+```bash
+npm start
+```
 
-- `/api/football/fixtures?live=all`
-- `/api/football/fixtures?date=AAAA-MM-DD&timezone=America/Sao_Paulo`
+O proxy de desenvolvimento em `proxy.conf.json` encaminha chamadas `/api/*` para o backend local.
 
-O backend valida os parâmetros, aplica limite de requisições e consulta o provedor externo. Sem a chave configurada, responde com status `503`.
+## API de placares
 
-## Integração da API em produção
+A consulta de partidas utiliza o endpoint do backend:
 
-O ambiente de produção usa o caminho relativo `/api`. O servidor que hospeda o frontend precisa configurar um proxy reverso para encaminhar as requisições iniciadas em `/api` ao endereço público do backend, preservando o caminho original.
+```http
+GET /api/football/fixtures
+```
 
-O proxy do Angular em `proxy.conf.json` é usado somente pelo servidor de desenvolvimento; ele não é incluído no build de produção.
+Os parâmetros documentados permitem consultar partidas ao vivo ou partidas de uma data específica. A chave da API-Football deve permanecer no ambiente do servidor, não nos arquivos executados pelo navegador.
 
-## Build e testes
+## Build, testes e qualidade
 
-Para gerar a versão de produção:
+Na raiz do frontend:
 
 ```bash
 npm run build
-```
-
-Para executar os testes configurados:
-
-```bash
 npm test
-```
-
-Para executar a verificação de código:
-
-```bash
 npm run lint
 ```
 
-## Configuração das integrações
+Os comandos correspondem aos scripts declarados no `package.json`. A execução bem-sucedida depende das dependências e da configuração do ambiente.
 
-Consulte os arquivos de ambiente em `src/environments` para identificar as configurações públicas necessárias ao frontend.
+## Preparação para Android
 
-Use credenciais próprias e mantenha segredos fora do controle de versão. Em aplicações distribuídas, chaves privadas não devem ficar expostas no código executado no navegador ou no dispositivo; utilize o backend quando o serviço exigir segredo.
+O projeto utiliza Capacitor. Para testar em Android, configure o ambiente de produção para apontar para a URL pública do backend. O caminho relativo `/api` utilizado pelo proxy de desenvolvimento não substitui a URL pública quando o app roda dentro do WebView.
 
-## Versão Android (Capacitor)
+Revise também o `appId` em `capacitor.config.ts` antes de gerar uma versão distribuível.
 
-No navegador, o caminho relativo `/api` funciona porque o frontend e o proxy ficam na mesma origem. Dentro do app Android, porém, `/api` aponta para o próprio WebView e não chega ao backend. Antes de gerar o APK, defina em `src/environments/environment.prod.ts` a URL pública completa do backend (por exemplo, `https://sua-api.onrender.com/api`) e inclua `http://localhost` e `https://localhost` em `CORS_ORIGINS` no servidor. Troque também o `appId` em `capacitor.config.ts` (hoje é o padrão `io.ionic.starter`) por um identificador seu.
+## Segurança e limitações
 
-## Observações
-
-Este projeto demonstra a integração de uma aplicação Angular/Ionic com serviços externos. O funcionamento de notícias, placares e chatbot depende da disponibilidade das APIs e da configuração das credenciais.
+- Não versione arquivos `.env`, tokens ou chaves privadas.
+- Mantenha credenciais de provedores externos no backend sempre que forem segredos.
+- Configure CORS e a URL pública da API de acordo com o ambiente.
+- Notícias, placares e chatbot dependem da disponibilidade e das credenciais dos serviços externos.
 
 ## Autor
 
@@ -138,4 +132,4 @@ Este projeto demonstra a integração de uma aplicação Angular/Ionic com servi
 
 - [GitHub](https://github.com/IgorOliveira334)
 - [LinkedIn](https://www.linkedin.com/in/igor-oliveira-15b949320/)
-- [E-mail](mailto:igor.oliveira.7780@gmail.com)
+- [E-mail](mailto:igor.oliveira7780@gmail.com)
