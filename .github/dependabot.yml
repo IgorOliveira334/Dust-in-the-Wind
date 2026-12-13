@@ -13,8 +13,10 @@ updates:
       angular-framework-migration:
         patterns:
           - "@angular/*"
+          - "@angular-devkit/*"
           - "@angular-eslint/*"
           - "@ionic/angular-toolkit"
+          - "@typescript-eslint/*"
           - "typescript"
       frontend-tooling:
         patterns:
