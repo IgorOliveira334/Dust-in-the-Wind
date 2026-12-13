@@ -1,14 +1,12 @@
-
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage-angular';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiCommandoService {
+  private readonly storage = inject(Storage);
   private storageReady: Promise<Storage> | null = null;
-
-  constructor(private readonly storage: Storage) {}
 
   private getStorage(): Promise<Storage> {
     if (!this.storageReady) {
