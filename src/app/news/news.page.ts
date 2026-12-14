@@ -1,9 +1,10 @@
 import { Component, OnInit } from "@angular/core";
 import { CommonModule, DatePipe } from "@angular/common";
+import { environment } from "../../environments/environment";
 import {
   IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle,
   IonCardContent, IonSpinner, IonImg
-} from "@ionic/angular/standalone";
+} from "@ionic/angular";
 
 interface NewsArticle {
   title: string;
@@ -46,7 +47,7 @@ export class NewsPage implements OnInit {
     this.error = null;
 
     try {
-      const response = await fetch("/api/news/latest", {
+      const response = await fetch(`${environment.apiBaseUrl}/news/latest`, {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(12000)
       });

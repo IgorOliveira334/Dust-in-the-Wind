@@ -3,10 +3,17 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { createHash, randomBytes } from "node:crypto";
 import rateLimit from "express-rate-limit";
-import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { env } from "../config/env.js";
+import { passwordFingerprint } from "../lib/password-fingerprint.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  updateProfileSchema
+} from "./auth.schemas.js";
 
 export const authRouter = Router();
 
@@ -31,51 +38,17 @@ const passwordResetLimiter = rateLimit({
   }
 });
 
-const passwordSchema = z.string().min(12).refine(
-  (value) => Buffer.byteLength(value, "utf8") <= 72,
-  "A senha deve ter no máximo 72 bytes em UTF-8."
-);
+// Hash fictício usado quando o e-mail não existe, para que o tempo de resposta
+// do login seja parecido nos dois casos e não revele quais e-mails têm conta.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("senha-ficticia-para-igualar-tempo", 12);
 
-const loginPasswordSchema = z.string().min(1).refine(
-  (value) => Buffer.byteLength(value, "utf8") <= 72,
-  "A senha informada é inválida."
-);
-
-const registerSchema = z.object({
-  name: z.string().trim().min(2).max(100),
-  email: z.string().trim().email().max(255).transform((value) => value.toLowerCase()),
-  password: passwordSchema
-});
-
-const loginSchema = z.object({
-  email: z.string().trim().email().max(255).transform((value) => value.toLowerCase()),
-  password: loginPasswordSchema
-});
-
-const updateProfileSchema = z.object({
-  name: z.string().trim().min(2).max(100).optional(),
-  currentPassword: loginPasswordSchema.optional(),
-  newPassword: passwordSchema.optional()
-}).refine(
-  (data) => data.name !== undefined || data.newPassword !== undefined,
-  { message: "Informe algum dado para atualizar." }
-).refine(
-  (data) => (data.newPassword !== undefined) === (data.currentPassword !== undefined),
-  { message: "Informe a senha atual e a nova senha." }
-);
-
-const forgotPasswordSchema = z.object({
-  email: z.string().trim().email().max(255).transform((value) => value.toLowerCase())
-});
-
-const resetPasswordSchema = z.object({
-  token: z.string().regex(/^[a-f0-9]{64}$/i),
-  password: passwordSchema
-});
-
-function createAccessToken(user: { id: string; role: "USER" | "ADMIN" }) {
+function createAccessToken(user: {
+  id: string;
+  role: "USER" | "ADMIN";
+  passwordHash: string;
+}) {
   return jwt.sign(
-    { role: user.role },
+    { role: user.role, pwd: passwordFingerprint(user.passwordHash) },
     env.JWT_SECRET,
     { subject: user.id, expiresIn: "1h", issuer: "dust-in-the-wind-api" }
   );
@@ -155,9 +128,10 @@ authRouter.post("/login", authAttemptLimiter, async (req, res) => {
   const { email, password } = parsed.data;
   const user = await prisma.user.findUnique({ where: { email } });
 
-  const passwordMatches = user
-    ? await bcrypt.compare(password, user.passwordHash)
-    : false;
+  const passwordMatches = await bcrypt.compare(
+    password,
+    user?.passwordHash ?? DUMMY_PASSWORD_HASH
+  );
 
   if (!user || !passwordMatches) {
     res.status(401).json({
@@ -205,9 +179,15 @@ authRouter.post("/forgot-password", passwordResetLimiter, async (req, res) => {
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
-  await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
-  await prisma.passwordResetToken.create({
-    data: { userId: user.id, tokenHash, expiresAt }
+  // Limpa tokens expirados e atualiza atomicamente o token único do usuário.
+  // A restrição UNIQUE em user_id impede duplicatas sob requisições concorrentes.
+  await prisma.passwordResetToken.deleteMany({
+    where: { expiresAt: { lt: new Date() } }
+  });
+  await prisma.passwordResetToken.upsert({
+    where: { userId: user.id },
+    create: { userId: user.id, tokenHash, expiresAt },
+    update: { tokenHash, expiresAt, createdAt: new Date() }
   });
 
   const resetUrl = new URL("/recover", env.APP_BASE_URL);
@@ -231,14 +211,14 @@ authRouter.post("/forgot-password", passwordResetLimiter, async (req, res) => {
 
     if (!emailResponse.ok) {
       console.error("Resend respondeu com status:", emailResponse.status);
-      await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
+      await prisma.passwordResetToken.deleteMany({ where: { tokenHash } });
       res.status(502).json({
         message: "Não foi possível enviar o e-mail de recuperação agora."
       });
       return;
     }
   } catch (error) {
-    await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
+    await prisma.passwordResetToken.deleteMany({ where: { tokenHash } });
     console.error(
       "Falha ao enviar e-mail de recuperação:",
       error instanceof Error ? error.message : "Erro desconhecido"
@@ -277,15 +257,37 @@ authRouter.post("/reset-password", passwordResetLimiter, async (req, res) => {
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
 
-  await prisma.$transaction([
-    prisma.user.update({
+  // Consome o token dentro da mesma transação que altera a senha.
+  // deleteMany é condicional e atômico: somente uma requisição concorrente
+  // consegue remover o token ainda válido e prosseguir com a redefinição.
+  const resetCompleted = await prisma.$transaction(async (tx) => {
+    const consumed = await tx.passwordResetToken.deleteMany({
+      where: {
+        id: resetRecord.id,
+        expiresAt: { gt: new Date() }
+      }
+    });
+
+    if (consumed.count !== 1) return false;
+
+    await tx.user.update({
       where: { id: resetRecord.userId },
       data: { passwordHash }
-    }),
-    prisma.passwordResetToken.deleteMany({
+    });
+
+    await tx.passwordResetToken.deleteMany({
       where: { userId: resetRecord.userId }
-    })
-  ]);
+    });
+
+    return true;
+  });
+
+  if (!resetCompleted) {
+    res.status(400).json({
+      message: "O link de recuperação é inválido ou expirou. Solicite outro."
+    });
+    return;
+  }
 
   res.json({ message: "Senha redefinida com sucesso. Faça login novamente." });
 });
@@ -358,8 +360,18 @@ authRouter.patch("/me", requireAuth, async (req, res) => {
     }
   });
 
+  // Trocar a senha invalida os tokens antigos; devolve um novo para esta sessão.
+  const newToken = updateData.passwordHash
+    ? createAccessToken({
+        id: updatedUser.id,
+        role: updatedUser.role,
+        passwordHash: updateData.passwordHash
+      })
+    : undefined;
+
   res.json({
     message: "Perfil atualizado com sucesso.",
-    user: updatedUser
+    user: updatedUser,
+    ...(newToken ? { token: newToken } : {})
   });
 });

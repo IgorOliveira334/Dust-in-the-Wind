@@ -8,15 +8,19 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   frontend:
     name: Frontend build and lint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22.18"
           cache: npm
@@ -30,24 +34,42 @@ jobs:
         run: npm run build -- --configuration production
 
   backend:
-    name: Backend build
+    name: Backend typecheck, test and build
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22.18"
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - name: Install backend dependencies
         run: npm ci
-      - name: Build backend
+      - name: Test backend
+        run: npm test
+      - name: Build backend (prisma generate + tsc)
         run: npm run build
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dust_in_the_wind
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/dust_in_the_wind
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.18"
+      - name: Audit frontend (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit backend (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: backend
