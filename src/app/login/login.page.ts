@@ -8,7 +8,7 @@ import {
   IonButton,
   IonLabel,
   IonImg
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { ToastController } from '@ionic/angular';
 import { ApiCommandoService } from '../api-commando.service';

@@ -4,12 +4,13 @@ import { z } from "zod";
 import { env } from "../config/env.js";
 import { TtlCache } from "../lib/ttl-cache.js";
 import { fetchUpstreamJson } from "../lib/upstream.js";
+import { isValidIsoDate } from "../lib/date-validation.js";
 
 export const footballRouter = Router();
 
 const fixtureQuerySchema = z.object({
   live: z.enum(["all"]).optional(),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  date: z.string().refine(isValidIsoDate, "Informe uma data real no formato AAAA-MM-DD.").optional(),
   timezone: z.literal("America/Sao_Paulo").optional()
 }).refine(
   (query) => Boolean(query.live) !== Boolean(query.date),

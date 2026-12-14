@@ -23,11 +23,11 @@
       <p>Gerencie suas informações e personalize sua experiência.</p>
     </section>
 
-    <div *ngIf="carregando" class="loading-message">
-      Carregando seus dados...
-    </div>
-
-    <ng-container *ngIf="!carregando">
+    @if (carregando) {
+      <div class="loading-message">
+        Carregando seus dados...
+      </div>
+    } @else {
       <section class="profile-card">
         <div class="profile-cover"></div>
 
@@ -145,7 +145,7 @@
           Sair da conta
         </ion-button>
       </section>
-    </ng-container>
+    }
 
     <footer class="profile-footer">
       <span>DUST IN THE WIND</span>

@@ -4,7 +4,7 @@ import { environment } from "../../environments/environment";
 import {
   IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle,
   IonCardContent, IonSpinner, IonImg
-} from "@ionic/angular/standalone";
+} from "@ionic/angular";
 
 interface NewsArticle {
   title: string;

@@ -1,4 +1,4 @@
-﻿<ion-content class="login-page">
+<ion-content class="login-page">
   <main class="auth-page">
     <div class="logo-container">
       <div class="logo">
@@ -98,7 +98,9 @@
         [disabled]="loading"
       >
         {{ loading ? 'Criando conta...' : 'Criar minha conta' }}
-        <span *ngIf="!loading" class="button-arrow">→</span>
+        @if (!loading) {
+          <span class="button-arrow">→</span>
+        }
       </ion-button>
 
       <div class="separator">

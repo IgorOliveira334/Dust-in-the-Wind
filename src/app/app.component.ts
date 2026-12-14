@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonMenu, IonContent, IonList, IonListHeader, IonMenuToggle,
   IonItem, IonIcon, IonLabel, IonApp, IonRouterOutlet
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   homeOutline,
